@@ -1,0 +1,29 @@
+/chapter{Środowisko treningowe - Isaac Lab, Isaac Sim}
+/section{Wykorzystane narzędzia do treningu}
+
+Do wytrenowania polityki i stworzenia środowiska treningowego wykorzystano dwa główne narzędzia: framework Isaac Lab oraz symulator Isaac Sim stworzone przez firmę NVIDIA. Dodatkowo wykorzystano bibliotekę rls_rl, bibliotekę wykorzystywaną przy uczeniu ze wzmocnieniem. Przy wykorzystaniu tych 3 narzędzi jesteśmy w stanie stworzyć całe środowisko oraz wytrenować własną politykę. W pracy wykorzystano wersje Isaac Lab 3.0, Isaac Sim 6.1.0 oraz rls_rl 
+
+Isaac Lab to otwartoźródłowy framework napisany w języku programowania Python. Stworzony do uczenia i trenowania robotów między innymi z wykorzystaniem uczenia ze wzmocnieniem czy uczenia poprzez naśladowanie (Imitation Learning).
+
+
+Isaac Sim to symulator robotyki, gdzie odbywał się proces uczenia.  Proces uczenia odbywał się na silniku fizyki stworzony przez NVIDIA: PhysX, który stara się w jak najlepszym stopniu odwzorować prawdziwe zachowanie obiektów i manipulatora. 
+
+Rsl_rl z biblioteki wykorzystano algorytm PPO 
+
+    Istnieją dwa podejścia tworzenia własnego projektu w Isaac Lab: Direct oraz Manager-Based. Podejście Direct charakteryzuje się tym, że wzsystkie metody w jednej klasie środowiska. Zmiana zadania skutkuje zmianami w metodach. Natomiast daje większą swobodę lub przy pracy z wieloma agentami. Natomiast Manager Based składa się z poszczególnych modułów. Łatwo zmienić parametry czy konfiguracje metod. Modułowa struktura znacznie ułatwia tworzenie zadania i nie wiem co jakies poruszanie sie po kodzie czy zrozumienei tego co sie dzieej. Dlatego też do stworzenia pracy wykorzystano podeście Manager Based.Aha i co to są te managery 
+
+
+/section {Elementy środowiska}
+/subsection {Akcje}
+Menadżer akcji odpowiada za poruszanie się manipulatora Franka. Do dyspozycji mamy 2 rodzaje ruchów. Poruszanie wszysktimi jointami robota od 1 do 7 oraz zamykanie i otwieranie chwytaka. W ujęciu matematycznym akcje mają postać wektora z 8 wartościami. ( co tam jest w środku?) 7 dla przegubów robota oraz 8 dla chwytaka. 
+
+Jak wygląda sterowanie skad ta skala 
+
+
+
+2. Akcje - 
+3. Obserwacje 
+4. Nagrody
+5. Curricullum 
+6. Events
+7. Terminations
