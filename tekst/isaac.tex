@@ -1,29 +1,64 @@
-/chapter{Środowisko treningowe - Isaac Lab, Isaac Sim}
-/section{Wykorzystane narzędzia do treningu}
+\section{Wykorzystane narzędzia do treningu}
 
-Do wytrenowania polityki i stworzenia środowiska treningowego wykorzystano dwa główne narzędzia: framework Isaac Lab oraz symulator Isaac Sim stworzone przez firmę NVIDIA. Dodatkowo wykorzystano bibliotekę rls_rl, bibliotekę wykorzystywaną przy uczeniu ze wzmocnieniem. Przy wykorzystaniu tych 3 narzędzi jesteśmy w stanie stworzyć całe środowisko oraz wytrenować własną politykę. W pracy wykorzystano wersje Isaac Lab 3.0, Isaac Sim 6.1.0 oraz rls_rl 
+Do wytrenowania polityki i stworzenia środowiska treningowego wykorzystano dwa główne narzędzia: framework Isaac Lab oraz symulator Isaac Sim stworzone przez firmę NVIDIA. Dodatkowo wykorzystano bibliotekę rsl\_rl, bibliotekę wykorzystywaną przy uczeniu ze wzmocnieniem. Przy wykorzystaniu tych 3 narzędzi jesteśmy w stanie stworzyć całe środowisko oraz wytrenować własną politykę. W pracy wykorzystano wersje Isaac Lab 3.0, Isaac Sim 6.1.0 oraz rsl\_rl 
 
 Isaac Lab to otwartoźródłowy framework napisany w języku programowania Python. Stworzony do uczenia i trenowania robotów między innymi z wykorzystaniem uczenia ze wzmocnieniem czy uczenia poprzez naśladowanie (Imitation Learning).
 
 
 Isaac Sim to symulator robotyki, gdzie odbywał się proces uczenia.  Proces uczenia odbywał się na silniku fizyki stworzony przez NVIDIA: PhysX, który stara się w jak najlepszym stopniu odwzorować prawdziwe zachowanie obiektów i manipulatora. 
 
-Rsl_rl z biblioteki wykorzystano algorytm PPO 
+Rsl\_rl z biblioteki wykorzystano algorytm PPO 
 
-    Istnieją dwa podejścia tworzenia własnego projektu w Isaac Lab: Direct oraz Manager-Based. Podejście Direct charakteryzuje się tym, że wzsystkie metody w jednej klasie środowiska. Zmiana zadania skutkuje zmianami w metodach. Natomiast daje większą swobodę lub przy pracy z wieloma agentami. Natomiast Manager Based składa się z poszczególnych modułów. Łatwo zmienić parametry czy konfiguracje metod. Modułowa struktura znacznie ułatwia tworzenie zadania i nie wiem co jakies poruszanie sie po kodzie czy zrozumienei tego co sie dzieej. Dlatego też do stworzenia pracy wykorzystano podeście Manager Based.Aha i co to są te managery 
-
-
-/section {Elementy środowiska}
-/subsection {Akcje}
-Menadżer akcji odpowiada za poruszanie się manipulatora Franka. Do dyspozycji mamy 2 rodzaje ruchów. Poruszanie wszysktimi jointami robota od 1 do 7 oraz zamykanie i otwieranie chwytaka. W ujęciu matematycznym akcje mają postać wektora z 8 wartościami. ( co tam jest w środku?) 7 dla przegubów robota oraz 8 dla chwytaka. 
-
-Jak wygląda sterowanie skad ta skala 
+Istnieją dwa podejścia tworzenia własnego projektu w Isaac Lab: Direct oraz Manager-Based. Podejście Direct charakteryzuje się tym, że wzsystkie metody w jednej klasie środowiska. Zmiana zadania skutkuje zmianami w metodach. Natomiast daje większą swobodę lub przy pracy z wieloma agentami. Natomiast Manager Based składa się z poszczególnych modułów. Łatwo zmienić parametry czy konfiguracje metod. Modułowa struktura znacznie ułatwia tworzenie zadania i nie wiem co jakies poruszanie sie po kodzie czy zrozumienei tego co sie dzieej. Dlatego też do stworzenia pracy wykorzystano podeście Manager Based.Aha i co to są te managery 
 
 
+\section {Stworzenie sceny}
+Stworzona scena ma za zadanie jak najwienierniej odwzorować rzeczywiste stanowisko, tak aby pomniejszać różnice między symulatorem, a rzeczywistością. Scena składa się z elementów takich jak: 3 kostki, niebieska, czerwona oraz zielona, manipulatora Franka Panda oraz stołu. Scene dopełnia konfiguracja podłogi oraz oświetlenia. Robot znajduje się bliżej węższej części stołu. Kolory kostek oznaczają również ich zadanie/numerację. Niebieska (cube\_1) kostka służy jako podstawa wieży i nie jest dotykana przez robota. Czerwona kostka (cube\_2) jest jako druga kostka i jest przenoszona przez politykę 1. Ostatnia zielona kostka (cube\_3) jest przenoszona przez politykę 2. Tak więc gotowa wieża zawsze jest w kolejności niebieska, czerwona, zielona. Dodatkowo w konfigracji sceny oprócz tych elementow wiadomo jakich dodano czujniki położenia, które pozwalają na obliczenie pozycji dowolnych punktów w każdym kroku symulacji. W mojej konfugracji były to 3 punkty, na końcówkach palców przesunięte o 46 mm wzdłuż każdego z palców chwytaka oraz punkt TCP, między palcami, który znajduje się 103,4 mm od kołnierza dłoni. W konfigracji sceny ustawiamy również parametry kostek, takie jak: pozycje bazowe kostek, wymiary 50x50x50 mm, masę równą 50 gramów, które następnie będa nadpisane oraz sposób liczenia tarcia. Zdecydowano się na sposób liczenia tarcia, gdzie przy kontakcie dwóch powierzchni liczy się mniesza wartość, oraz przy odbiciach liczy się większa spreżystość  
 
-2. Akcje - 
-3. Obserwacje 
-4. Nagrody
-5. Curricullum 
-6. Events
-7. Terminations
+% TODO redakcja (scena):
+% - wymiary nie są nadpisywane, tylko pozycje i tarcie
+% - min/max: o kontakcie decydują parametry kostki (nie "utrudnienie treningu")
+% - niebieska: robot nie powinien jej przesuwać (kara w nagrodach)
+% - forma bezosobowa, usunąć "wiadomo jakich", liczby słownie
+% - położenie robota liczbami / odesłanie do rysunku
+% - podzielić na 4 akapity + odwołania do rysunków
+% - literówki
+
+\subsection{Podział zadania na dwie polityki}
+Zadanie układania klocków zostało podzielone na dwie polityki. Pierwsza polityka odpowiada za ułożenie czerwonej kostki na niebieskiej, natomiast druga za ułożenie kostki zielonej na czerwonej. Pomiędzy etapami ramię ustawia się do pozycji domowej (HOME), zgodnie z poniższą sekwencją.
+
+
+Zadanie zostało podzielone na dwa etapy z kilku powodów. Zadania składające się z wielu etapów, są trudne do zrealizowania przez uczenie ze wzmocnieniem, ponieważ ekspoloracja jest utrudniona, a nagroda za efekt końcowy pojawia się rzadko. Dlatego stosowaną praktyką jest podział zadania na pomniejsze etapy wykonywane kolejno.~\cite{lee2021skillchaining, gupta2019relay}.
+
+Początkowe próby realizacja zadania przez jedną politykę powodowały komplikacje w kodzie, każdy z etapów musiał mieć warunek wykonania etapu poprzedniego oraz dodatkowe zabezpiecznia przed niepożądanymi zachowaniami. 
+
+Oba z etapów są bardzo zbliżone do siebie. Głównymi różnicami między etapami są inna wysokość odkładnia oraz możliwość strącenia kostki czerwonej z niebieskiej. Dzięki temu polityka druga korzysta z konfiguracji politki pierwszej z zmianą wysokości odkładania oraz dodaniem kary za ruch czerwonej kostki oraz terminacją za strącenie kostki czerwonej z niebieskiej. 
+
+Przy łączeniu polityk należy zadbać, aby kolejny etap rozpoczynał się od w stanie, w którym zakończył się etap poprzedni. Polityka pierwsza kończy się, gdy ułożona jest wieża z dwóch klocków, chwytak jest otwarty i nad kostką oraz ten stan trwa 1,5 sekundy (25 kroków). Potem osobny ruch, niezależym od polityki, przenosi ramię do HOME. Po czym następuje przełączenie na politykę drugą. Dodatkowo na początku epizodu drugiej polityki kostka czerwona jest losowo przesunięta względem niebieskiej o $\pm1$~cm centymetra w osiach X oraz Y, tak aby jak najbardziej zmniejszyć różnice miedzy etapami. 
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.35\textwidth]{imgs/Sekwencja_wykonania_wieży.png}
+  \caption{Sekwencja wykonania zadania budowy wieży}
+  \label{rys:sekwencja}
+\end{figure}
+
+Dodatkowym atutem podzielienia zadania na dwa etapy jest skrócenie czasu treningu. Przy wykorzystaniu karty graficznej RTX 4070 i 4096 równolegle działąjących środowisk uczących, czas treningu wynosił około dwóch godzin. Jedna polityka wymagałaby również nie tylko większej ilości iteracji, ale również wydłużeniu czasu każdego z epizodów, tak, żeby wystarczyło czasu na wykonanie obydwu etapów oraz eksplorację, co znacząco wydłużyłoby czas treningu.  
+
+
+
+\section {Elementy środowiska}
+
+\subsection {Akcje}
+Akcje to wektor ośmiu liczb, zwracane przez politykę po każdym kroku trwającym 0,06 sekundy. Siedem pierwszych odpowiada za przeguby a ostatni z nich za otwarcie lub zamknięcie chwytaka. Robot jest sterowany w sposób przyrostowy co oznacza, że zmiana pozycji przegubów jest dodawana do ostatniej pozycji zgdonei z poniższym wzorem 
+
+\begin{equation}
+  q_{\text{zad}} = q + 0{,}03 \cdot a
+\end{equation}
+
+Symbol q\_zad jest to zadana pozycja przegubów, q to obecna pozcyja natomiast 0,03 oznacza skalę w radianach. Dodatkowo prekość ruchu została ograniczona do 0,3 rad/s, co przy kroku o czasie 0,06 sekundy daje maksymalnie 0,018 rad ruchu
+
+Ostania, ósma wartość wektora akcji odpowiada za sterowanie obiema palcami na raz, w sposób symetryczny. W porównaniu do przegubów ramienia chwytak jest sterowany binarne. Ujemna wartość powoduje zamykanie się chwytaka, natomiast nieujemna jego otwieranie. W stanie otwartym szerokość chwytaka wynosi 8 centymetrów, przy chwytaniu kostki palce zatrzymują się około 2,5 centymetra od pozycji zamkniętej. 
+
+\subsection{Obserwacje}
+Wszyskie obserwacje ze środowiska są połączone w jeden wektor z 78 wartościami. 
