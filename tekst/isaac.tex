@@ -28,7 +28,7 @@ Stworzona scena ma za zadanie jak najwienierniej odwzorować rzeczywiste stanowi
 Zadanie układania klocków zostało podzielone na dwie polityki. Pierwsza polityka odpowiada za ułożenie czerwonej kostki na niebieskiej, natomiast druga za ułożenie kostki zielonej na czerwonej. Pomiędzy etapami ramię ustawia się do pozycji domowej (HOME), zgodnie z poniższą sekwencją.
 
 
-Zadanie zostało podzielone na dwa etapy z kilku powodów. Zadania składające się z wielu etapów, są trudne do zrealizowania przez uczenie ze wzmocnieniem, ponieważ ekspoloracja jest utrudniona, a nagroda za efekt końcowy pojawia się rzadko. Dlatego stosowaną praktyką jest podział zadania na pomniejsze etapy wykonywane kolejno.~\cite{lee2021skillchaining, gupta2019relay}.
+Zadanie zostało podzielone na dwa etapy z kilku powodów. Zadania składające się z wielu etapów, są trudne do zrealizowania przez uczenie ze wzmocnieniem, ponieważ ekspoloracja jest utrudniona, a nagroda za efekt końcowy pojawia się rzadko. Dlatego stosowaną praktyką jest podział zadania na pomniejsze etapy wykonywane kolejno~\cite{lee2021adversarialskillchaininglonghorizon}.
 
 Początkowe próby realizacja zadania przez jedną politykę powodowały komplikacje w kodzie, każdy z etapów musiał mieć warunek wykonania etapu poprzedniego oraz dodatkowe zabezpiecznia przed niepożądanymi zachowaniami. 
 
@@ -61,4 +61,93 @@ Symbol q\_zad jest to zadana pozycja przegubów, q to obecna pozcyja natomiast 0
 Ostania, ósma wartość wektora akcji odpowiada za sterowanie obiema palcami na raz, w sposób symetryczny. W porównaniu do przegubów ramienia chwytak jest sterowany binarne. Ujemna wartość powoduje zamykanie się chwytaka, natomiast nieujemna jego otwieranie. W stanie otwartym szerokość chwytaka wynosi 8 centymetrów, przy chwytaniu kostki palce zatrzymują się około 2,5 centymetra od pozycji zamkniętej. 
 
 \subsection{Obserwacje}
-Wszyskie obserwacje ze środowiska są połączone w jeden wektor z 78 wartościami. 
+Wszyskie obserwacje ze środowiska są połączone w jeden wektor z 78 wartościami. Polityka co krok trwający 60 ms otrzymuje wektor. 
+
+\begin{table}[htbp]
+  \centering
+  \caption{Elementy wektora obserwacji}
+  \label{tab:obserwacje}
+  \begin{tabularx}{\textwidth}{|X|c|X|c|}
+    \hline
+    \textbf{Elementy} & \textbf{Liczba wartości} & \textbf{Opis} & \textbf{Szum} \\
+    
+    Pozycje stawów  & 9 & 7 stawów i 2 palce chwytaka względem pozycji domyślnej (HOME) & $\pm 0{,}002$ rad (palce:m) \\
+   
+    Prędkości stawów  & 9 & 7 stawów i 2 palce chwytaka & $\pm 0{,}02$ rad (palce: m/s) \\
+    
+    Poprzednia akcja & 8 & 7 dla ramienia i 1 dla chwytaka &  - \\
+    
+    Pozycja TCP & 3 & Punkt pomiędzy palcami, przesunięty o 10,34 cm od dłoni & $\pm 2 mm $ \\
+    
+    Orientacja TCP & 4 & Kwaternion (x,y,z,w) & $\pm 0{,}002$ \\
+    Kostki & 39 & Orientacja kostek w środowkisku &  $\pm 2 mm (kwaterniony \pm 0{,}004)$ \\
+    
+    Obrót chwytaka względem kostki & 6 & Nie wiem co tutaj & $\pm 0{,}02$ \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\subsection{Obserwacje stanu robota}
+
+Obserwacje opisujące stan robota zawierają informacje odnośnie pozycji oraz prędkości manipulatora, jego 7 stawów oraz 2 palców chwytaka. Pozycja ramienia jest liczona względem pozycji domowej (HOME) [0, −0,3, 0, −2, 0, 1,7, 0,785] rad, gdy się tam znajduje wektor pozycji zwraca wartość zerową. Dodatkową obserwacją jest ostatnia wykonana akcja przez robota. Robot porusza się z opóźnieniem oraz nie ma pamięci i bez tej informacji polityka nie umiałaby rozróżnic sytuacji gdzie polcenie zostało wydane od takiej gdzie jeszcze nie zostało. Dodatkowo ta inforamcja jest wykorzystywana do ograniczania gwałtowych ruchów manipulatora. 
+
+/subsection {Kostki}
+
+Najbardziej rozbudowaną obserwacją jest obserwacja, która dokłądnie opisuje położenie kostek w środowisku treningowym. Można to podzielić na 3 podgrupy. 
+
+
+Pozycja i orientacja kostek
+Pierwsze 21 liczb odpowiada za pozcyje x, y, z[m] (3), każdej z kostek względem bazy robota. Oraz obrót każdej z kostek x,y,z,w 
+
+Odległość chwytaka od każdej z kostek
+Wartości wektora od 22 do 30 odpowiadają za odległość chwytaka od poszczególnych kostek. Jest to różnica położenia chwytaka od kostek. 
+
+Położenie kostek względem siebie
+Trzecia grupa to położenie kostek względem siebie. Niebieska minus czerwona. Czerwoan minus zielona i niebieska minus zielona.
+
+Pomimo, że trzecia grupa wynika bezpośrednio z dwóch pierwszych dodanie do obserwacji większej ilości danych oszczędza sieci neuronowej naukę ich pozycji względem siebie. Wszyskie informacje są bezpośrenio przekazane. 
+
+
+Dobór odpowienich obserwacji zostało dokonane na podstawie przykładu Stack z Isaac Lab. Zostały usunięte obserwacje, które powielały informacje odnośnie położenia i obrotu kostek. Natomiast dodano do obserwacji kąt między chwytakiem, a poszczególnymi kostkami. 
+
+\subsection{Szum}
+Do każdej wartości pozycji oraz prędkości dodano losową wartość z rozkaładu równomiernego. W symulacji wszyskie dane są idealne, natomiast w rzeczywistości istnieje pewna dokładność pomiarów. Z tej własnie przyczyny w celu zmiejszenia różnic między symulatorem a rzeczywistością dodano losowy szum do każdej obserwacji pozycji oraz prędkości z rozkładu równomiernego. 
+
+\section {Events}
+
+Manadżer zdarzeń odpowiada za modyfikowanie środowiska uczącego w określonych momentach trenigu, na początku treningu oraz po każdym resecie epizodu. Głównym celem manadżera zdarzeń jest modyfikacja warunków tak aby model uczył się w zadania, a nie ywkonywania sekwencji na pamięć. 
+
+\begin{table}[htbp]
+  \centering
+  \caption{Zdarzenia w środowisku uczącym}
+  \label{tab:zdarzenia}
+  \begin{tabularx}{\textwidth}{|X|c|X|}
+    \hline
+    \textbf{Element losowany} & \textbf{Kiedy} & \textbf{Zakres} \\
+    \hline
+    Reset sceny do stanu domyślnego & każdy epizod & -- \\
+
+    Pozycje stawów ramienia & każdy epizod & pozycja domyślna + szum Gaussa, $\sigma = 0{,}1$~rad \\
+
+    Położenie kostek & każdy epizod & $x$: 0,35--0,55~m, $y$: $\pm 0{,}2$~m, obrót: $\pm 180^\circ$, odstęp min.\ 0,1~m \\
+
+    Ściana, na której leży kostka & każdy epizod & dowolna z 6 ścian \\
+
+    Tarcie i sprężystość kostek & start treningu & tarcie statyczne 0,2--0,5, dynamiczne 0,15--0,45, sprężystość 0,2--0,5 \\
+
+    Masa kostek & start treningu & 30--70~g \\
+
+    Wzmocnienia PD stawów ramienia & każdy epizod & mnożnik 0,75--2,0 \\
+
+    Prędkość palców & każdy epizod & 0,012--0,018~m/s \\
+
+    \hline
+  \end{tabularx}
+\end{table}
+
+
+\subsection{Zdarzenia robota}
+Dodano szum pozycji startowej tak, aby robot zaczynał ruch nie z pozycji idealniej. Miało to na celu nauczenie, że pozycja startowa może być różna i żeby nie miał problemu gdyby pozycja trochę sie różniłą niż w symulacji. Dodatkowo w każdym epizodzie wzmocnienia PD regulatora są mnożone przez losowy współczynnik w zakresie od 0{,}75 - 2{,}0. Dzięki temu polityka nie zależy od dokładnych parametrów regulatora.
+
+\subsection{Kostki}
+Przy każdym resecie epizodu kostki 
