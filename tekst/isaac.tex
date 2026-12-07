@@ -150,4 +150,41 @@ Manadżer zdarzeń odpowiada za modyfikowanie środowiska uczącego w określony
 Dodano szum pozycji startowej tak, aby robot zaczynał ruch nie z pozycji idealniej. Miało to na celu nauczenie, że pozycja startowa może być różna i żeby nie miał problemu gdyby pozycja trochę sie różniłą niż w symulacji. Dodatkowo w każdym epizodzie wzmocnienia PD regulatora są mnożone przez losowy współczynnik w zakresie od 0{,}75 - 2{,}0. Dzięki temu polityka nie zależy od dokładnych parametrów regulatora.
 
 \subsection{Kostki}
-Przy każdym resecie epizodu kostki 
+Przy każdym resecie epizodu kostki są losowo rozmieszczane w obszarze roboczym przed robotem. Zachowywany jest minimalny odstęp 10 centymerów. Wynika to z zastosowania chwytaka, który potrzebuje więcej miejsca do chwytania tak, żeby nie trącać pozostałych kostek. Każda z kostek może leżeć na dowolnej ścianie. W symulacji sytuacja wygląda identycznie natomiast zapis pozycji już jest inny i robot też musi nauczyć się takich sytuacji. W treningu losowane jest również tarcie, oraz masa kostek. Dla każdego z 4096 środowisk losowane jest raz na początku treningu. Dodano różne masy i tarcie tak, żeby model był jaknajbardziej kompletny i jaknalepiej radził sobie w rzeczywistości. 
+
+\subsection{Chwytak}
+Do chwytaka dodano różne prędkości z zakresu od 0{,}012 - 0{,}018 m/s na palec. W tym chodzi o to, żeby robot uczył się faktycznie chwytać kostkę, a nie na czuja i odległość. 
+
+\subsection{Polityka 2}
+Druga polityka różni się wyłącznie układem startowym, gdzie czerwona kostka jest ułożona na niebieskiej z tolerancją $\pm 1$~cm, reszta zdarzeń jest taka sama jak w polityce 1. Czerwona kostka może leżeć dowolnym bokiem na niebieskiej, Przesunięcie odwzorowuje niedokładność polityki pierwszej. 
+
+\section{Zakończenia epizodu - terminacje}
+Manadżer terminacji odpowiada, za kończenie epizodów i resetowanie środowisk. Wyróżniono dwa rodzaje zakończenia epizodu, po określonym czasie lub przedwcześnie. Maksymalny czas trwania epizodu  w obydwu trenigach wynosi 60 sekund czyli 1000 kroków polityki. Przed wczesne terminacje występują wtedy gdy nie da się ukończyć zadania lub występuje niepożadane zachowanie.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Warunki zakończenia epizodu}
+  \label{tab:zakonczenia}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}X|c|}
+    \hline
+    \textbf{Warunek} & \textbf{Kiedy zachodzi} & \textbf{Polityka} \\
+    \hline
+    Przekroczenie czasu & po 60~s (1000 kroków polityki) & 1 i 2 \\
+    \hline
+    Spadek kostki ze stołu & dowolna kostka znajduje się niżej niż 5~cm pod blatem & 1 i 2 \\
+    \hline
+    Przewrócenie wieży & postawiona wieża stała z otwartym chwytakiem przez 10 kroków, po czym górna kostka zsunęła się z dolnej & 1 i 2 \\
+    \hline
+    Zsunięcie czerwonej kostki z niebieskiej & odległość środków kostek w poziomie przekracza 2,5~cm lub różnica ich wysokości odbiega od 5~cm o więcej niż 1~cm & 2 \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+
+
+Środowisko jest tak zaprojektowane, że postawienie wieży nie kończy epizodu. Po ułożeniu wiezy manipulator ma jeszcze za zadanie ustawienie się w pozycji HOME. Przekroczenie czasu jest traktowane jako prawidłowe zakończenie epizodu oraz jest stosowana jako miara postępu treningu. 
+
+Pozostałe warunki oznaczają porażkę. Przy zrzuceniu kostki ze stołu dalsze ukończenie zadania nie jest możliwe, dlateog kontynuacja treningu nie ma sensu. Sprawdzenie stabilności wieży odbywa się dopiero wtedy gdy stała z otwartym chwytakiem przez 10 kroków polityki. Dzięki temu sprawdzanie jest czy wieża zostałą przewrócona po ułożeniu czy wieża została krzywo ułożona co nie powinno powodować terminacji.  W drugiej polityce dodano terminacje za przesuwanie czerwonej kostki na kostce niebieskiej. W tym chodzi o to zeby trafiac w sytuacje, w której ramię podczas sięgania czy odkładania kostki zielonej trąca czerwoną kostkę, co jest tak samo nie pożądane jak niszczenie wieży. 
+
+
+/section {Nagrody}
