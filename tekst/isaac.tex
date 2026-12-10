@@ -187,4 +187,85 @@ Manadżer terminacji odpowiada, za kończenie epizodów i resetowanie środowisk
 Pozostałe warunki oznaczają porażkę. Przy zrzuceniu kostki ze stołu dalsze ukończenie zadania nie jest możliwe, dlateog kontynuacja treningu nie ma sensu. Sprawdzenie stabilności wieży odbywa się dopiero wtedy gdy stała z otwartym chwytakiem przez 10 kroków polityki. Dzięki temu sprawdzanie jest czy wieża zostałą przewrócona po ułożeniu czy wieża została krzywo ułożona co nie powinno powodować terminacji.  W drugiej polityce dodano terminacje za przesuwanie czerwonej kostki na kostce niebieskiej. W tym chodzi o to zeby trafiac w sytuacje, w której ramię podczas sięgania czy odkładania kostki zielonej trąca czerwoną kostkę, co jest tak samo nie pożądane jak niszczenie wieży. 
 
 
-/section {Nagrody}
+\subsection{Nagrody}
+Rolą nagród podczas uczenia jest przekazanie informacji czy robot wykonuje porządane ruchy. Gdyby nagroda byłaby tylko za potstawioną wieżę, robot nigdy by nie odkrył tego stanu oraz jak do niego dojść. Z tego powodu należy dobrać odpowienią ilość następujących po sobie nagród. Każdy z etapów jest nagradzany co końcowo prowadzi do wykonania pełnego zadania. Zadanie stack kazde z dwóch polityk można podzielić na poniższe etapy: dojazd do kostki, przejazd w określone miejsce (chwyt oraz nagrody za poprawnie chwytu sa troche wynikowo-poboczne), odłożenie kostki i powrót do pozycji domyślnej. W każdym kroku polityki jest liczona skumulowana nagroda zgodnie z poniższym wzorem: 
+
+
+ \begin{equation}
+  r_t = \Delta t \sum_{i=1}^{N} w_i \, f_i(s_t, a_t)
+  \label{eq:nagroda}
+\end{equation}
+gdzie:
+\begin{itemize}
+  \item $r_t$ -- nagroda w kroku $t$,
+  \item $N$ -- liczba składników nagrody,
+  \item $f_i(s_t, a_t)$ -- wartość $i$-tego składnika, zależna od stanu $s_t$ i akcji $a_t$,
+  \item $w_i$ -- waga $i$-tego składnika,
+  \item $\Delta t = 0{,}06$~s -- krok czasowy polityki.
+\end{itemize}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Składniki funkcji nagrody polityki 1}
+  \label{tab:nagrody}
+  \small
+  \begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}X r l}
+    \toprule
+    Składnik & Opis & Waga & Pochodzenie \\
+    \midrule
+    \multicolumn{4}{l}{\textit{Dojazd i chwyt}} \\
+    zbliżanie zgrubne & odległość TCP od kostki, $\sigma = 0{,}4$~m & 1 & własny \\
+    zbliżanie dokładne & odległość TCP od kostki, $\sigma = 0{,}1$~m & 1 & Isaac Lab \\
+    ustawienie nad kostką & TCP nad środkiem kostki w poziomie & 2 & własny \\
+    obrót chwytaka & obrót chwytaka zgodny ze ścianami kostki & 1 & własny \\
+    zamknięcie chwytaka & zamykanie palców, gdy kostka jest między nimi & 3 & własny \\
+    zejście obok środka & kara za zejście na wierzch kostki poza jej środkiem & 0 $\to$ $-10$ & własny \\
+    \midrule
+    \multicolumn{4}{l}{\textit{Podniesienie}} \\
+    podniesienie & kostka uniesiona powyżej 4 cm & 3 & Isaac Lab \\
+    \midrule
+    \multicolumn{4}{l}{\textit{Przenoszenie}} \\
+    przenoszenie zgrubne & odległość kostki od punktu nad kostką docelową, $\sigma = 0{,}3$~m & 4 & zmodyf. \\
+    przenoszenie dokładne & jw., $\sigma = 0{,}05$~m & 2 & zmodyf. \\
+    \midrule
+    \multicolumn{4}{l}{\textit{Odłożenie}} \\
+    ułożenie wieży & kostka na kostce, chwytak otwarty, kostka nieruchoma & 50 & własny \\
+    otwarcie chwytaka & otwieranie palców nad kostką docelową & 30 & własny \\
+    jakość odłożenia & jednorazowo przy puszczeniu: premia za dokładność, kara za rzut & 0 $\to$ 30 & własny \\
+    \midrule
+    \multicolumn{4}{l}{\textit{Powrót}} \\
+    powrót zgrubny & odległość stawów od pozycji HOME po ułożeniu wieży, $\sigma = 3$~rad & 10 & własny \\
+    powrót dokładny & jw., $\sigma = 1$~rad & 30 & własny \\
+    \midrule
+    \multicolumn{4}{l}{\textit{Kary}} \\
+    zmiana akcji & różnica akcji między kolejnymi krokami & $-10^{-4} \to -0{,}009$ & Isaac Lab \\
+    wielkość akcji & suma kwadratów akcji & 0 $\to$ $-0{,}0045$ & własny \\
+    ruch kostki dolnej & prędkość niebieskiej kostki & 0 $\to$ $-50$ & własny \\
+    przewrócenie wieży & przewrócenie postawionej wieży (terminacja) & $-300$ & własny \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Nagrody za dojazd do kostki i chywt}
+
+1. Pierwszą nagrodą w zadaniu jest nagroda za zbliżanie punktu TCP do kostki. Im bliżej jest chwytak tym większą nagrodę otrzymuje. Naroda działa w 2 wariantach zgrubnej i dokładnej. Chodzi w tym o to, żeby zgrubna zawsze potrafiła określić i pokierowac chwytak w okolice kostki, a dokładna tak, żęby zrobić to dokładnie. Wartość nagrody jest liczona zgodnie z poniższym wzorem: 
+
+\begin{equation}
+  f_{\text{zbl}} = 1 - \tanh\!\left(\frac{d}{\sigma}\right)
+  \label{eq:tanh}
+\end{equation}
+gdzie:
+\begin{itemize}
+  \item $d$ -- odległość punktu TCP od środka kostki [m],
+  \item $\sigma$ -- parametr skali [m].
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.7\textwidth]{pdf/tanh_sigma.pdf}
+  \caption{Wartość składnika nagrody za zbliżenie w zależności od odległości chwytaka od kostki}
+  \label{fig:tanh}
+\end{figure}
+
+Obydwa warianty różnią się tylko wartością sigma 0{,}4 oraz 0{,}1. 
+
