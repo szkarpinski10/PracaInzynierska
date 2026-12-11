@@ -269,3 +269,59 @@ gdzie:
 
 Obydwa warianty różnią się tylko wartością sigma 0{,}4 oraz 0{,}1. 
 
+\subsection{Ustawienie chwytaka nad kostką}
+Nagroda służy jako nagroda pomocnicza, jej głównym zadaniem jest polepszenie jakości chwytu co wynikło podczas walidacji polityki w symulatorze MuJoco. Nagroda działą tylko po spełnieniu dwóch warunków, gdy TCP jest poniżej 10 centymerów nad środkiem kostki, przez co nagroda nie ingeruje w trajektorię schodzenia chwytaka do kostki przez główną część ruchu i poprawia ustawienie na końcówce etapu chwytania oraz kostka leży na stole tak aby po ustawieniu jej na innej kostce już nie działała. Wartość nagrody jest obliczana na podstawie odległości punktu TCP od środka ciężkości kostki w płaszczyźnie XY. Do obliczenai jej wartości wykorzystano wzór (29). Wartość sigma jest dobrana tak aby małe zmiany mocno zmianiały wartości zwracaną funkcji, aby wymusić precyzyjne ustawienie chwytaka. 
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{pdf/xy_align.pdf}
+  \caption{Wartość nagrody za zbliżanie chwytaka}
+  \label{fig:Nagroda za zbliżanie chwytaka do kostki}
+\end{figure}
+
+\subsection{Obrót chwytaka względem kostki}
+Kolejną nagrodą odpowiedzialną za poprawę chwytu jest nagroda, która nagradza chwytak zgodznie ze ścianami kostki oraz chwytak skierowany w pionowo w dół. Im bardzije prostopadłe palce względem ścianki kostki tym pewniejszy chwyt. Muszą być spełnione 3 warunki, żeby robot otrzymał nagrodę. TCP w płaszczyźnie XY w zakresie do 5 centymerów względem środka kostki, TCP 10 centymerów nad kostką oraz kostka musi leżeć na stole. W wypadku nie spełeninia jednego z warunków nagroda będzie równa 0. Im mniejsza różnica między kątem obrotu chwytaka i kostki tym większa nagroda. 
+
+
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{pdf/yaw_schemat.pdf}
+  \caption{Wartość nagrody za zbliżanie chwytaka}
+  \label{fig:Nagroda za ustawienie chwytaka}
+\end{figure}
+
+\begin{equation}
+  f_{\text{obr}} = c \cdot \cos^2\!\left(2\,\Delta\psi\right) \cdot \cos^4\theta
+  \label{eq:obrot}
+\end{equation}
+gdzie:
+\begin{itemize}
+  \item $c \in \{0, 1\}$ -- zmienna przyjmująca wartość 1, gdy spełnione są wszystkie warunki aktywności składnika, a 0 w przeciwnym razie,
+  \item $\Delta\psi$ -- różnica kątów obrotu chwytaka i kostki wokół osi pionowej,
+  \item $\theta$ -- kąt odchylenia osi chwytaka od pionu (dla $\theta > 90^\circ$ czynnik przyjmuje wartość 0).
+\end{itemize}
+
+
+
+\subsection{Zamykanie chwytaka na odpowiedniej wysokości}
+
+Kolejną nagrodą jest nagorda, której celem jest wyuczenie odpowiedniego momentu zamknięcia palców. Poprawny chwyt jest w momencie gdy robot zamknie szczęki w połowie kostki. Inaczej za płytko kostka może się wyślizgnąć z palców lub w drugą stronę robot może uderzyć w stół. Aby otrzymać nagrodę muszą zostać spełnione dwa warunki kostka musi leżeć na stole oraz agent musi wydac polecenie zamknięcia palców. W innym wypadku nagroda będzie równa 0. Nagradzane jest zamknięcie palców w pobliżu środka kostki. 
+
+
+
+\begin{equation}
+  f_{\text{chw}} = c \cdot \exp\!\left(-\frac{d^2}{\sigma^2}\right)
+  \label{eq:chwyt}
+\end{equation}
+gdzie:
+\begin{itemize}
+  \item $c \in \{0, 1\}$ -- zmienna przyjmująca wartość 1, gdy agent zamyka palce chwytaka i kostka leży na stole, a 0 w przeciwnym razie,
+  \item $d$ -- odległość TCP od środka kostki,
+  \item $\sigma = 0{,}02$~m -- parametr określający szerokość funkcji.
+\end{itemize}
+
+
+\subsection{Kara za schodzenie obok środka kostki}
+Jest to jedyna kara, która występuje podczas etapu dojechania do kostki i chwytania. 
