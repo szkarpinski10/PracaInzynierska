@@ -324,4 +324,178 @@ gdzie:
 
 
 \subsection{Kara za schodzenie obok środka kostki}
-Jest to jedyna kara, która występuje podczas etapu dojechania do kostki i chwytania. 
+Jest to jedyna kara, która  etapu dojechania do kostki i chwytania. Częstym problemem podczas testów na prawdziwym robocie było trafianie jednym z palców w krawędź kostki co prowadziło do nieudanych prób chwytu. Warunkiem działania kary jest spełnienie trzech warunków. Przesunięcie w XY większe niż 1 cm, TCP niżej niż 1 centymer nad górną ścianą kostki oraz kostka na stole. 
+
+
+\begin{equation}
+  f_{\text{zej}} = \left(d_{xy} > 0{,}01~\text{m} \;\wedge\; h < 0{,}01~\text{m} \;\wedge\; z_k < 0{,}04~\text{m}\right)
+  \label{eq:zejscie}
+\end{equation}
+gdzie:
+\begin{itemize}
+  \item $d_{xy}$ -- odległość TCP od środka kostki w płaszczyźnie XY,
+  \item $h$ -- wysokość TCP nad górną ścianą kostki,
+  \item $z_k$ -- wysokość środka kostki nad stołem,
+\end{itemize}
+
+
+\subsection{Nagroda za podniesienie kostki}
+W tej nagrodzie nagradzane jest gdy środek kostki znajdzie się powyżej 4 cenymetrów, czyli zostanie podniesiona na przynajmniej 1{,}5 centymeta do góry. Nagroda ta nagradza efekt końcowy, a nie sposób w jaki robot ma podnieść kostkę. Nic nie mówi w jaki sposób robot ma ustawić chwytak ani kiedy go zamknąć. Dodatkowo próg 1{,}5 działa cały czas gdy kostka znajduje się na innej kostce, więc nagroda nie znika przy poprawnym ułożeniu wieży.
+
+
+
+\begin{equation}
+  f_{\text{pod}} = \left(z_k > 0{,}04~\text{m}\right)
+  \label{eq:podniesienie}
+\end{equation}
+gdzie $z_k$ -- wysokość środka kostki nad stołem.
+
+
+\subsection{Nagroda za przeniesienie kostki nad niebieską}
+Jest to zmodyfikowna nagroda z zadania Lift w Isaac Lab. W przyładzie od Nvidi celem jest losowy punkt w przestrzeni, natomiast w tym zadaniu jest to punkt nad niebieską bądź czeroną kostką. Nagroda nagradza zbliżenie podniesnionej kostki do wyznaczonego punktu. W polityce 1 jest to punkt 5 centymertów nad środkiem kostki niebieskiej, a w policyce drugiej jest to 5 cenymetrów nad środkiem kostki czerwonej. Nagroda zaczyna działać dopiero po spełneniu warunku jakim jest kostka znajdująca się przynajmniej 4 centymetry nad stołem, co gwarantuje, że kostka zostanie przeniesiona a nie przesunięta po stole. Nagroda działa na podstawie funkcji 1-tanh(d/sigma) tak samo jak za zbliżanie. Dodatkowo w celu poprawy prezycji i gwaracji, że punkt odłożenia zawsze będzie znaleziony nagroda występuje w dwóch wariatach zgrubnym i dokładnym. 
+
+\begin{equation}
+  f_{\text{prz}} = \left(z_k > 0{,}04~\text{m}\right) \cdot \left(1 - \tanh\left(\frac{d}{\sigma}\right)\right)
+  \label{eq:przenoszenie}
+\end{equation}
+gdzie:
+\begin{itemize}
+  \item $z_k$ -- wysokość środka czerwonej kostki nad stołem,
+  \item $d$ -- odległość środka czerwonej kostki od punktu położonego 5~cm nad środkiem niebieskiej kostki,
+  \item $\sigma$ -- parametr szerokości funkcji (0,3~m lub 0,05~m).
+\end{itemize}
+
+
+\subsection{Nagroda za ustawienie kostki na kostce}
+Nagrodą główną jest nagroda za ustawienie kostki na kostce. Nagradzana jest sytuacja, gdy kostka czerwona stoi na kostce niebieskiej, chytak ją puścił oraz kostka się nie rusza. Do napisania nagrody wykorzystano funkcję z przykładu Stack z Isaac Lab. Funkcja sprawdza czy środek kostek są przesunięte mniej niż 2 centymetry w osiach XY, czerwona kostka znajduje się na niebieskiej i różnica środków kostek nie przekracza 5{,}5 centymera, oraz palce chwytaka są otwarte. Dodatkowym czynnikiem jest sprawdznaie prędkości kostki, tak żeby premiować dokładne okdłanie kostki bez późniejszego jej trącania. Nagroda płaci za każdy moment kiedy wieża stoi do zakończenia epizodu.
+
+
+\begin{equation}
+  f_{\text{wie}} = \left(d_{xy} < 0{,}02~\text{m} \;\wedge\; \Delta z < 0{,}055~\text{m} \;\wedge\; \text{chwytak otwarty}\right) \cdot \left(1 - \tanh\left(\frac{v}{0{,}05}\right)\right)
+  \label{eq:wieza}
+\end{equation}
+gdzie:
+\begin{itemize}
+  \item $d_{xy}$ -- odległość środków kostek w płaszczyźnie XY,
+  \item $\Delta z$ -- różnica wysokości środków kostek (górna nad dolną),
+  \item $v$ -- prędkość górnej kostki [m/s].
+\end{itemize}
+
+ Sama nagroda nie wystraczyła, żeby robot odkrył puszczanie kostki, dlatego potrzebna była dodatkowa nagroda premiujaca otwieranie chwytaka w odpowiednim miejscu. 
+
+
+ \subsection{Nagroda za puszczanie kostki}
+Celem nagrody jest doprowadzenie chwytaka do pełnego otwarcia nad wieżą. Składa się z dwóch elementów. Jednym jest stopień otwarcia, który jest mierzony w zakresie od 3{,}7 centymetra do 4 cenymetrów dla każdego z palców, co daje łączyny rozstaw od 7{,}4 do 8 centymetrów. Otwarcie poniżej 7,4 cenymetra daje nagrodę równą 0. Nagroda rośnie liniowo w zakresise od 7,4 do 8 cenymetrów. Drugi czynnik sprawdza odległość kostki od punktu docelowego. Mała wartość $\sigma$ powoduje, że nagradzane jest otwieranie tylko w pobliżu kostki na której ma stanąć przenoszona kostka. 
+
+
+
+\begin{equation}
+  f_{\text{pus}} = o \cdot \left(1 - \tanh\left(\frac{d}{\sigma}\right)\right)
+  \label{eq:puszczenie}
+\end{equation}
+gdzie:
+\begin{itemize}
+  \item $o \in [0, 1]$ -- stopień otwarcia chwytaka, równy 0 dla odstępu między palcami poniżej 7,4~cm i rosnący liniowo do 1 przy pełnym otwarciu (8~cm),
+  \item $d$ -- odległość środka czerwonej kostki od punktu położonego 5~cm nad środkiem niebieskiej kostki,
+  \item $\sigma = 0{,}02$~m -- parametr szerokości funkcji.
+\end{itemize}
+
+
+\subsection{Nagroda oceniająca odstawienie kostki}
+Główna nagroda sprawdza sam efekt końcowy, czyli ustawioną wieżę. Powoduje to, że postawje problem, że nie jest sprawdzany sposób odstawienia kostki. Z racji, że nagroda za wieżę jest główną nagrodą i płaci do zakończenia epizodu, agent stara się jak najszybciej odłożyć kostką na drugą kostkę co prowadzi do słabej jakości odkładania(zrzucanie z wysokości czy z dużą prędkością). Dlatego też potrzebna była kolejna nagroda sprawdzająca sposób odkładania. Nagroda daje tylko jednorazowo nagordę i nie płaci ciągle przez długość trwania epizodu. Nagroda uruchamia się w momencie upuszczenia kostki, czyli rozstaw paclów chwytaka przekroczy 5,4 cenymetra. Oraz kostka znajduje się w powietrzu i w pobliżu wiezy. Funkcja ocenia łącznie 3 rzeczy, wysokość otwarcia nad punktem docelowym, przesunięcie w płaszczyźnie XY oraz prędkość chwytaka. Są to kryteria, które definują dobre odłożenie kostki. Czyli kostka musi byc odłożona nisko nad puntkem docelywm tak, żeby się nie odbiła, dobrze wycentrowana tak, żeby nie spadła oraz chwytak musi poruszać się wolno tak, żey kostka z pędem nie spadła z innej kostki. Iloczyn tych trzech czynników powoduje, że kazdy z elementów musi być na dobrym poziomie tak, aby nagroda dawała dodatnią wartość. 
+
+\begin{equation}
+  f_{\text{odst}} = c \cdot 10 \cdot (2h - 1)
+  \label{eq:odstawienie}
+\end{equation}
+\begin{equation}
+  h = \exp\!\left(-\frac{e_z^2}{\sigma_z^2}\right) \cdot \exp\!\left(-\frac{d_{xy}^2}{\sigma_{xy}^2}\right) \cdot \exp\!\left(-\frac{v^2}{\sigma_v^2}\right)
+  \label{eq:odstawienie_h}
+\end{equation}
+gdzie:
+\begin{itemize}
+  \item $c \in \{0, 1\}$ -- równe 1 tylko w kroku, w którym odstęp między palcami przekracza 5,4~cm, gdy kostka jest uniesiona, znajduje się w chwytaku i w pobliżu wieży,
+  \item $h \in [0, 1]$ -- ocena jakości odstawienia,
+  \item $e_z$ -- wysokość kostki ponad położeniem docelowym, $\sigma_z = 0{,}01$~m,
+  \item $d_{xy}$ -- przesunięcie środków kostek w płaszczyźnie XY, $\sigma_{xy} = 0{,}02$~m,
+  \item $v$ -- prędkość dłoni robota, $\sigma_v = 0{,}15$~m/s.
+\end{itemize}
+
+
+Funkcja może przyjmować wartości dodatnie jak i ujemne, tak więc sposób odłożenia definuje czy funkcja jest karą czy nagrodą. Odpowida za to czynnik (2h-1), który pozwala uzyskać przedział od -1 do 1. 
+
+
+\subsection{Nagroda za dojechanie do pozycji domowej}
+Przy podziale zadania układania wieży, należy zadbać o zakończenie pierwszej polityki w miejscu rozpoczęcia drugiej. Dlatego też część ruchu do pozycji domowej wykonujemy przez nagrodę. Resztę ruchu tak, żeby bylo to precyjzyjne oraz dokłanie wykonujemy już skryptem. Nagroda zaczyna działać po spełnieniu warunku jakim jest ułożona wieża. Maksymalna wartośc nagrody jest uzyskiwna gdy TCP znajduje się 13 cenymterów nad postawioną kostką, co wymusza ruch chwytaka do góry. W zamyśle ma to powodować ruch pionowy, tak żeby nie trącać wieży. 
+
+
+\begin{equation}
+  f_{\text{pow}} = c \cdot \min\!\left(\frac{h}{0{,}13~\text{m}},\, 1\right) \cdot \left(1 - \tanh\left(\frac{e}{\sigma}\right)\right)
+  \label{eq:powrot}
+\end{equation}
+\begin{equation}
+  e = \sqrt{\sum_{j=1}^{7} \left(q_j - q_j^{\text{HOME}}\right)^2}
+  \label{eq:powrot_e}
+\end{equation}
+gdzie:
+\begin{itemize}
+  \item $c \in \{0, 1\}$ -- równe 1, gdy wieża stoi, a palce chwytaka są otwarte,
+  \item $h$ -- wysokość TCP nad środkiem górnej kostki (wartości ujemne przyjmowane jako 0),
+  \item $e$ -- odległość ułożenia ramienia od pozycji startowej w przestrzeni przegubów,
+  \item $q_j$, $q_j^{\text{HOME}}$ -- aktualny kąt $j$-tego przegubu i jego kąt w pozycji startowej [rad],
+  \item $\sigma$ -- parametr szerokości funkcji: 3~rad (wariant zgrubny) lub 1~rad (wariant dokładny).
+\end{itemize}
+
+Nagroda występuje w dwóch wariantach zgrubnym $\sigma = 3$ oraz dokladnym $\sigma = 1$. Po dojechaniu do pozyjcji domowej zaobserwowano niewielkie drgania, tak więc w celu zadbania o precyję ustawienia ramienia ruch kończony jest skryptem.
+
+
+\section{Kary}
+\subsection{Kara za ruch niebieskiej kostki}
+Przy testach polityki zaobserwowano, że chwytak co jakiś czas trąca niebieską kostkę podczas podjeżdzania po kostkę czerwoną lub podczas odkładania. Powoduje to, że robot w momencie odkladania kostki może kostkę niebieksą przesunąc i utrudnić samemu sobie wykonania zadania. Dodatkowo w symulacji to nie jest aż tak duży problem, ponieważ pozcyja kostki niebieskiej jest ciągle znana. Większym problemem ejst występowanie tego zjawiska w rzeczywistości, gdzie kamera może stracić z pola widzenia kostkę lub nie zaobserwowac tego ruchu. Dlatego też zdecydowano się na dodanie kary za ruch kostki niebieskiej. Kara jest wprost proporcjonalna do prekości kostki tzn. wraz ze wzrostem prękosci kostki rośnie proporcjolanie kara. Wartośc jest obliczna prędkośc w m/s przemnożone razy waga -50 i razy dt.
+
+
+\subsection{Kara za wykonywane akcje}
+Robot w symulacji wykonywał dużo gwałtownych ruchów. Dlatego też w celu poprawy płynności pracy robota dodano dwie kary za wykonywane akcje. Pierwsza karze za gwałtowne zmiany akcji. Wartośc jest obliczana na postawie różnicy kwadratów między obecną akcją, a tą wykonaną w poprzednim kroku. Uderza to bezpośrenio w szarpanie czyli nagłe zmiany kierunku lub prędkości ruchu. Kara pochodzi z biblioteki Isaac Lab. 
+
+Drugą karą jest kara za duże akcje. Akcja to względna zmiana kąta na przegubie, tak więc duża akcja oznacza szybki ruch. Kara zachęca do podejmowania mniejszych akcji przez co do spokojnych i małych kroków. 
+
+
+
+\begin{equation}
+  f_{\text{zm}} = \sum_{i=1}^{8} \left(a_{t,i} - a_{t-1,i}\right)^2, \qquad
+  f_{\text{akc}} = \sum_{i=1}^{8} a_{t,i}^2
+  \label{eq:kary_akcji}
+\end{equation}
+gdzie $a_{t,i}$ -- $i$-ta składowa akcji w kroku $t$ (7 przegubów ramienia i chwytak).
+
+\subsection{Kara za przewrócenie wieży}
+Głównym zadaniem jest ustawinie wieży z klocków, tak więc robot nigdy nie powinien doprowadzić do jej zburzenia. Dlatego też dodano karę za przewrócenie już ustawionej wiezy. Funkcja sprawdza przez 10 kolejnych kroków czy kostki stoją na sobie oraz czy palce chwytaka są otwarte. Oprócz terminacji, która działa na zburzenie wieży dodatkowo dodano taką samą karę, tak aby agent dostał sygnał o niepożądanym zachowaniu. Funkcja została napisana na bazie funkcji is\_terminated\_term z Isaac Lab. Waga kary jest na -300 co po przemnożeniu razy dt daje wartość -18. 
+
+
+\section{Różnice w funkcjach nagrody w polityce drugiej}
+Drugi etap zadania jest bardzo podobny do jego pierwszej części. Każdy epizod zaczyna się z wieżą ułożoną z niebieskiej i czerwonej kostki. To oznacza, że rolę niebieskiej kostki w polityce drugiej przyjmuje kostka czerwona. Główna różnica dotyczy tego którch kostek dotyczą nagrody i kary. Wszystkie nagrody, które odpowiadają za chwytanie oraz przenoszenie kostki zamiast czerwonej dotyczą kostki zielonej.  Dodatkową karą jest kara, która występuje w polityce drugiej z uwagi na gotową już wieżę jest kara za zniszczenie jej. Dodatkowo oprócz kary za prędkośc kostki niebieskiej dodano taką samą karę dla kostki czerwonej, tak aby przy chwytaniu oraz odkładaniu robot uczył się nie trącać kostki czerwonej. 
+
+
+\section{Curriculum}
+
+Curriculum polega na modyfikacji wag nagród, tak aby stopniowo wprowadzać utrudnienia do treningu. W przypadku działania wszystkich kar od początku treningu agent ma duże problemy z eksploracją. Kary znacząco zniechęcają do ekspolorowania ponieważ agent nie wie jak otrzymywac nagrody i "boi się" podejmować zadania. 
+
+
+\begin{table}[H]
+  \centering
+  \caption{Zmiany wag składników nagrody w trakcie treningu (curriculum)}
+  \label{tab:curriculum}
+  \begin{tabular}{l c c c}
+    \hline
+    Składnik & Zmiana wagi & Iteracja (polityka 1) & Iteracja (polityka 2) \\
+    \hline
+    \texttt{action\_rate}          & $-10^{-4} \rightarrow -0{,}009$ & 417  & 417  \\
+    \texttt{arm\_action\_l2}       & $0 \rightarrow -0{,}0045$       & 417  & 417  \\
+    \texttt{tower\_destroyed}      & $0 \rightarrow -300$            & --   & 625  \\
+    \texttt{descend\_off\_center}  & $0 \rightarrow -10$             & 1100 & 1500 \\
+    \texttt{place\_height}         & $0 \rightarrow 30$              & 1250 & 1700 \\
+    \texttt{cube\_1\_moving}       & $0 \rightarrow -50$             & 1500 & 2000 \\
+    \texttt{cube\_2\_moving}       & $0 \rightarrow -50$             & --   & 2000 \\
+    \hline
+  \end{tabular}
+\end{table}
