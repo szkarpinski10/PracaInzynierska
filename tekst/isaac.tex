@@ -15,14 +15,22 @@ Istnieją dwa podejścia tworzenia własnego projektu w Isaac Lab: Direct oraz M
 \section {Stworzenie sceny}
 Stworzona scena ma za zadanie jak najwienierniej odwzorować rzeczywiste stanowisko, tak aby pomniejszać różnice między symulatorem, a rzeczywistością. Scena składa się z elementów takich jak: 3 kostki, niebieska, czerwona oraz zielona, manipulatora Franka Panda oraz stołu. Scene dopełnia konfiguracja podłogi oraz oświetlenia. Robot znajduje się bliżej węższej części stołu. Kolory kostek oznaczają również ich zadanie/numerację. Niebieska (cube\_1) kostka służy jako podstawa wieży i nie jest dotykana przez robota. Czerwona kostka (cube\_2) jest jako druga kostka i jest przenoszona przez politykę 1. Ostatnia zielona kostka (cube\_3) jest przenoszona przez politykę 2. Tak więc gotowa wieża zawsze jest w kolejności niebieska, czerwona, zielona. Dodatkowo w konfigracji sceny oprócz tych elementow wiadomo jakich dodano czujniki położenia, które pozwalają na obliczenie pozycji dowolnych punktów w każdym kroku symulacji. W mojej konfugracji były to 3 punkty, na końcówkach palców przesunięte o 46 mm wzdłuż każdego z palców chwytaka oraz punkt TCP, między palcami, który znajduje się 103,4 mm od kołnierza dłoni. W konfigracji sceny ustawiamy również parametry kostek, takie jak: pozycje bazowe kostek, wymiary 50x50x50 mm, masę równą 50 gramów, które następnie będa nadpisane oraz sposób liczenia tarcia. Zdecydowano się na sposób liczenia tarcia, gdzie przy kontakcie dwóch powierzchni liczy się mniesza wartość, oraz przy odbiciach liczy się większa spreżystość  
 
-% TODO redakcja (scena):
-% - wymiary nie są nadpisywane, tylko pozycje i tarcie
-% - min/max: o kontakcie decydują parametry kostki (nie "utrudnienie treningu")
-% - niebieska: robot nie powinien jej przesuwać (kara w nagrodach)
-% - forma bezosobowa, usunąć "wiadomo jakich", liczby słownie
-% - położenie robota liczbami / odesłanie do rysunku
-% - podzielić na 4 akapity + odwołania do rysunków
-% - literówki
+\begin{figure}[H] 
+  \centering
+  \includegraphics[width=0.8\textwidth]{imgs/isaac_stanowisko.png}
+  \caption{Stanowisko w Isaac Sim}
+  \label{fig:stanowisko_isaac}
+\end{figure}
+
+
+
+\begin{figure}[H] 
+  \centering
+  \includegraphics[width=0.8\textwidth]{imgs/zdjecie_stanowiska.jpg}
+  \caption{Stanowisko w laboratorium z robotem Franka Panda}
+  \label{fig:stanowisko_rzeczywiste}
+\end{figure}
+
 
 \subsection{Podział zadania na dwie polityki}
 Zadanie układania klocków zostało podzielone na dwie polityki. Pierwsza polityka odpowiada za ułożenie czerwonej kostki na niebieskiej, natomiast druga za ułożenie kostki zielonej na czerwonej. Pomiędzy etapami ramię ustawia się do pozycji domowej (HOME), zgodnie z poniższą sekwencją.
@@ -478,24 +486,120 @@ Drugi etap zadania jest bardzo podobny do jego pierwszej części. Każdy epizod
 
 \section{Curriculum}
 
-Curriculum polega na modyfikacji wag nagród, tak aby stopniowo wprowadzać utrudnienia do treningu. W przypadku działania wszystkich kar od początku treningu agent ma duże problemy z eksploracją. Kary znacząco zniechęcają do ekspolorowania ponieważ agent nie wie jak otrzymywac nagrody i "boi się" podejmować zadania. 
-
+Curriculum polega na stopniowej zmianie trudności zadania przez czas trwania treningu. W obydwu politykach odbywa się to przez zmianę wag funkcji kar i nagród. Początkowo trening rusza bez włączonych kar lub z małą wartością początkową. Podczas poprzednich treningach i włączonych pełnych kar od poczatku agentowi opłacało się zostać w miejscu, ponieważ nie nauczył się jeszcze za co zdobywa nagrody. Dlatego też kary są włączane z opóźnieniem, tak aby robot rozumiał na czym polega zadanie i jak otrzymać nagrody. Do modyfkiacji wykorzystano funkcje z Isaac Lab modify\_reward\_weight, które jako argumenty otrzymuje wartośc nowej wagi oraz ilość kroków po, której ma nastąpić zmiana. Kary, które odpowiadają za płynnośc ruchu są włączane wcześniej po około 400 iteracjach. Kary za poprawność oraz do oceny odkładania są włączane w zależności od polityki w zakresie od 1100 do 1500 w pierszej lub od 1500 do 2000 iteracjach w przypadku drugiej. 
 
 \begin{table}[H]
   \centering
   \caption{Zmiany wag składników nagrody w trakcie treningu (curriculum)}
   \label{tab:curriculum}
-  \begin{tabular}{l c c c}
+  \begin{tabular}{l r r c c}
     \hline
-    Składnik & Zmiana wagi & Iteracja (polityka 1) & Iteracja (polityka 2) \\
+    Składnik & Waga początkowa & Waga po zmianie & Iteracja P1 & Iteracja P2 \\
     \hline
-    \texttt{action\_rate}          & $-10^{-4} \rightarrow -0{,}009$ & 417  & 417  \\
-    \texttt{arm\_action\_l2}       & $0 \rightarrow -0{,}0045$       & 417  & 417  \\
-    \texttt{tower\_destroyed}      & $0 \rightarrow -300$            & --   & 625  \\
-    \texttt{descend\_off\_center}  & $0 \rightarrow -10$             & 1100 & 1500 \\
-    \texttt{place\_height}         & $0 \rightarrow 30$              & 1250 & 1700 \\
-    \texttt{cube\_1\_moving}       & $0 \rightarrow -50$             & 1500 & 2000 \\
-    \texttt{cube\_2\_moving}       & $0 \rightarrow -50$             & --   & 2000 \\
+    \texttt{action\_rate} & $-0{,}0001$ & $-0{,}009$  & 417  & 417  \\
+    \texttt{arm\_action\_l2} & $0$  & $-0{,}0045$ & 417  & 417  \\
+    \texttt{tower\_destroyed} & $0$ & $-300$      & --   & 625  \\
+    \texttt{descend\_off\_center}  & $0$ & $-10$       & 1100 & 1500 \\
+    \texttt{place\_height} & $0$ & $30$ & 1250 & 1700 \\
+    \texttt{cube\_1\_moving} & $0$ & $-50$ & 1500 & 2000 \\
+    \texttt{cube\_2\_moving} & $0$ & $-50$ & --   & 2000 \\
     \hline
   \end{tabular}
 \end{table}
+
+\subsection{Algorytm PPO oraz struktura sieci neuronowej}
+
+
+W Isaacu do wyboru są 4 biblioteki Reinforcement Learning: RLS\_RL, skrl, RL-Games oraz Stable-Baselines3. W pracy wykorzystano RSL\_RL z uwagi na to, że jest to domyśla biblioteka oraz świetnie radzi sobie z treningiem na równoległych środowiskach. Algorytm PPO jest standarem podczas uczeniu robotów w symulacji
+
+
+W pracy wykorzystano strukture sieci z przykłądu Lift od Nvidia. Architekutra składa się z dwóch osobnych sieci aktora oraz krytka. Każda z sieci składa się z 3 warstw ukrytych, każda z nich składa się z kolejno z 256, 128 i 64 neuronów. Do aktywacji wykorzystano funkcę ELU a w ostatniej warstwie jest bez aktywacji. Jako wejście sieć aktora i krytka przyjmuje wektor 78 obserwacji.
+
+
+Aktor
+Wyjściem sieci aktora jest 8 wartości średnich: 7 przyrostów kątów przegubów robota, oraz polecenie dla chwytaka. 
+
+Krytyk
+Wyjściem sieci krytyka jest tylko jedna liczba, którą jest liczba oczekiwana przyszłych nagród. Jej jedynym i głównym zadaniem jest informacja zwrotna dla sieci aktora, czy wykonane ruchy zwróciły odpowienią nagrodę. 
+
+Iteracja, epizod i czas trwanai treningu
+
+Jedna iteracja składa się z 24 kroków. Po ich wykonaniu wagi sieci aktora są strojone. Przy 4096 równoległych stanowiskach jest daje to 98304 czegoś nie wiem. Każdy epizod w wypadku gdy żadna z terminacji nie zadziała trwa 1000 kroków, przy kroku 60 ms daje to łącznie 60 sekund. Do trenowania polityk wykorzystano kartę graficzną RTX 4070. Czas trenowania każdej z polityk trwał około 2 godzin. 
+
+
+
+\begin{table}[H]
+  \centering
+  \caption{Budowa sieci aktora i krytyka}
+  \label{tab:siec}
+  \begin{tabular}{l c c c}
+    \hline
+    Warstwa & Aktor & Krytyk & Aktywacja \\
+    \hline
+    Wejściowa (obserwacje)  & 78  & 78  & -- \\
+    Ukryta 1                & 256 & 256 & ELU \\
+    Ukryta 2                & 128 & 128 & ELU \\
+    Ukryta 3                & 64  & 64  & ELU \\
+    Wyjściowa               & 8 ($\mu$) & 1 ($V(s)$) & liniowa \\
+    \hline
+    Dodatkowe parametry     & 8 ($\sigma$) & -- & -- \\
+    Liczba parametrów       & 61\,904 & 61\,441 & -- \\
+    \hline
+  \end{tabular}
+\end{table}
+
+
+\begin{table}[H]
+  \centering
+  \caption{Hiperparametry algorytmu PPO}
+  \label{tab:ppo}
+  \begin{tabular}{l c}
+    \hline
+    Parametr & Wartość \\
+    \hline
+    Liczba równoległych środowisk          & 4096 \\
+    Liczba kroków na iterację (na środowisko) & 24 \\
+    Liczba iteracji                        & 3500 \\
+    Współczynnik dyskontowania $\gamma$    & 0,98 \\
+    Współczynnik GAE $\lambda$             & 0,95 \\
+    Zakres obcięcia (clip) $\epsilon$      & 0,2 \\
+    Liczba epok / minibatchy               & 5 / 4 \\
+    Początkowy współczynnik uczenia        & $1\cdot10^{-4}$ (adaptacyjny) \\
+    Docelowa dywergencja KL                & 0,01 \\
+    Współczynnik entropii                  & 0,006 \\
+    Współczynnik straty krytyka            & 1,0 \\
+    Maksymalna norma gradientu             & 1,0 \\
+    Początkowe odchylenie $\sigma$         & 1,0 \\
+    Zapis modelu                           & co 50 iteracji \\
+    \hline
+  \end{tabular}
+\end{table}
+
+
+\subsection{Wyniki w Isaac Sim}
+Ostatni model po poprawkach w symulatorze Isaac Sim daje wyniki zgodne z poniższą tablelką. 
+
+
+
+
+\begin{table}[H]
+  \centering
+  \caption{Skuteczność polityk w środowisku treningowym Isaac Sim (2000 epizodów)}
+  \label{tab:wyniki_isaac}
+  \begin{tabular}{l c c}
+    \hline
+    Polityka & Bez szumu obserwacji & Z szumem obserwacji \\
+    \hline
+    Polityka 1 (model 3300) & 1960/2000 (98,0\%) & 1962/2000 (98,1\%) \\
+    Polityka 2 (model 2700) & 1768/2000 (88,4\%) & 1778/2000 (88,9\%) \\
+    \hline
+  \end{tabular}
+\end{table}
+ 
+Testy wykonano na 2000 próbnych scenach z szumem obserwacji oraz bez. Obie polityki równie dobrze radzą sobie z dodatkowym szumem. Za sukces uznano każdy epizod w którym udalo się ustawić wieże, otwarty chwytak w górze. 
+Główną przyczyną porażek polityki drugiej było trącanie wieży początkowej około 10\%.
+
+
+
+\subsection{Przebieg treningu}
+Dzięki Tesorboard można dokładnie śledzić przebieg treningu na tworzonych na bieżąco wykresach. 
