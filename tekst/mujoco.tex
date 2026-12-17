@@ -1,0 +1,16 @@
+\section{MuJoCo}
+MuJoCo (Multi Joint dynamics with Contact) to symulator fizyki umożliwiający symulowanie oraz pracę z robotami. W pracy został wykorzystany jako niezależy test walidacyjny wytrenowanych polityk. W Isaaacu cały trening odbywa się na silniku fizyki PhysX, MuJoCo umożlwaia sprawdzenie wytrenowanych polityk w innym silniku fizycznym. Jest to standarowe podejście przy testowaniu polityk i jest to zwane walidacją sim2sim. Dodatkowym atutem takiego podejścia jest większa pewność/bezpieczenstow? że pierwsze testy polityki na rzeczywisym robocie będą bardziej przewidywalne. 
+
+W symulatorze odwzorowano rzeczywistą scenę tak samo jak w Isaacu i rzeczywistości.
+
+\begin{figure}[H] 
+  \centering
+  \includegraphics[width=0.8\textwidth]{imgs/mujoco_scena.png}
+  \caption{Stanowisko w MuJoCo}
+  \label{fig:stanowisko_isaac}
+\end{figure}
+
+
+\subsection{Różnice z symulatora? co wniosło to? }
+
+Pierwszą zauważalną różnicą po odpaleniu pierwszy raz polityki, można zaobserwować znacznie inną poruszanie się robota? jakies takie zwariowane?????????????. Przyczyną różnicy było wykorzystanie robota w Isaacu bez kompencaji grawitacji, a w MuJoCo bez. Po tym zostały wprowadzone zmiany do trengu w Isaacu. Zostaly ustawione wzmocnienia PD zgodznie z panda\_py oraz stiffness, dodano losowanie zakresów wzmocnien PD mnożone przez 0.75-2.0
