@@ -602,4 +602,43 @@ Główną przyczyną porażek polityki drugiej było trącanie wieży początkow
 
 
 \subsection{Przebieg treningu}
-Dzięki Tesorboard można dokładnie śledzić przebieg treningu na tworzonych na bieżąco wykresach. 
+Dzięki Tesorboard można dokładnie śledzić przebieg treningu na tworzonych na bieżąco wykresach. Ponieważ prawie kazyd element ze środowiska ma własny wykres do omówienia wybrano tylko niektóre z nich. 
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{pdf/wykres_nagroda.pdf}
+  \caption{Średnia nagroda epizodu w trakcie treningu polityk 1 i 2 (linia blada -- wartości z kolejnych iteracji, wyraźna -- po wygładzeniu)}
+  \label{fig:wykres_nagroda}
+\end{figure}
+
+ Pierwszy wykres przedstawia skumlowaną wartość nagrody względem iteracji treningu. Na wykresie można zaobserwować moment kiedy agentowi udaje się odkryć ustawianie wiezy. Początkowo wartośc nagrody wolno rośnie, agent dopiero odkrywa zadanie. Widać minimalny wzrost nagordy dla obu polityk przy około 200 iteracji. Jest to moment odkrycia podnoszenia klocków. Następnie następuje moment stagnacji aż do odkrycia ułożenia wieży. Dla polityki pierwszej przy około 400 iteracji wykres gwałtownie skacze do góry, a dla polityki drugiej dzeije sie to około 800. Następnie widać jak agent coraz to bardziej uczy się maksymalizowac wartośc nagrody. Wykresy zaczyna się powoli wypłaszczać. Opóźnienie polityki drugiej względem pierwszej wynika z trudniejszego zadania. Robot musi uważać na ustwioną już wieże oraz dodatkowo odkładanie kostki zielonej jest utrudnione. Również wartośc nagrody dla polityki drugiej jest niższa w porównianiu do pierwsezj. Szum, który można zaobserwować na obydwu wykresach? wynika z nie wiem czeog moze tego nie pisac????? 
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{pdf/wykres_terminacje.pdf}
+  \caption{Udział epizodów zakończonych przez time\_out oraz przez główną przyczynę porażki}
+  \label{fig:wykres_terminacje}
+\end{figure}
+
+
+Powyższy wykres przedstawia zależność zakończenia epizodów poprzez upłynięcie czasu do końca, a iteracjami treningu. Dla wykresu dla polityki pierwszej można zaobserwować, że początkowo bardzo drastycznie rośnie w góre wykres do około 95\%. Pozostałe 5\% odpowiada za strącanie klokców ze stołu. Następnie można zaobserwować, moment kiedy robot uczy się układania wieży i wpływ terminacji tower\_knocked, która aktywuje się gdy robot niszczy wieżę po jej ułożeniu. Oraz stopniową naukę i spadnięcie terminacji do zera. Time out wykorzystywano również jako weryficję postępu treningu wraz z wzrastającą skumlowaną nagrodą. Na wykresie drugim można zaobserwować znacznie mniejszy Udział zakończenia epizodów poprez time out. Wynika to z znacznie trudniejszego zadania. Główną przyczyną tego zjawiska jest strącanie czerwonej kostki z kostki niebieskiej. Początkwo można zaobserwować wzrost udząłu time out do około 70\%. Terminacja tower\_destroyed w polityce drugiej odpowiada w marginalnym zakresie za pozostałe terminacje. Dodatkowo można zaobserwować niedokładność polityki. Nie udaje się uzyskać 100\% skuteczności w nie niszczeniu początkowej wiezy. To zjawisko występuje w około 15\% epizodów. 
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{pdf/wykres_wieza.pdf}
+  \caption{Nagroda za ułożenie kostki na wieży w trakcie treningu}
+  \label{fig:wykres_wieza}
+\end{figure}
+
+
+Wykres przedstawia nagrodę za ułożenie wieży względem iteracji treningu. Po analizie wykresu, można zauważyć, że bardoz przypomona wykresy ze skumlowaną nagrodą. Wynika to z tego, że nagroda za ułożęnie wieży jest główną nagrodą z największą wagą. Dodatkwo widać ile iteracji agent potrzebuje, żeby nauczyć sie odkładania klocków w wyznaczonym miejscu, kolejno przy 450 i 850 iteracji, a sama wartość nagrody rośnie przez cały trening. Można również zaobserwować, że robot odkrywa ukłądanie wiezy około dwa razy później od politki periwszej. 
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{pdf/wykres_place_height.pdf}
+  \caption{Składnik place\_height polityki 1 -- wprowadzenie wagi przez curriculum w iteracji 1250}
+  \label{fig:wykres_place_height}
+\end{figure}
+
+Wyres przedstawia średnią wartosc nagrody place\_height względem iteracji treningu. Wartość jest obliczana jako średnia warotśc nagród z epidodów zakończonych w danej iteracji. Warotśc ujeman nie ozancza, że nagroda nie przyjuje też wartości dodatnich, natomiast . Początkowo nagroda jest równa 0. Wyniaka to z początkowej wagi równej 0. Dopiero po przekrocznieu 1250 iteracji waga zmienia wartośc na 30 i funkcja zaczyna działać. Widać jak agent uczy się poprawnego odkładanai klocka i wartość rośnie do końca treningu. 
