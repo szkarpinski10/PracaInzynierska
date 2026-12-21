@@ -19,7 +19,7 @@ Stworzona scena ma za zadanie jak najwienierniej odwzorować rzeczywiste stanowi
   \centering
   \includegraphics[width=0.8\textwidth]{imgs/isaac_stanowisko.png}
   \caption{Stanowisko w Isaac Sim}
-  \label{fig:stanowisko_isaac}
+  \label{fig:stanowisko_isaac1}
 \end{figure}
 
 
@@ -28,7 +28,7 @@ Stworzona scena ma za zadanie jak najwienierniej odwzorować rzeczywiste stanowi
   \centering
   \includegraphics[width=0.8\textwidth]{imgs/zdjecie_stanowiska.jpg}
   \caption{Stanowisko w laboratorium z robotem Franka Panda}
-  \label{fig:stanowisko_rzeczywiste}
+  \label{fig:stanowisko_rzeczywiste1}
 \end{figure}
 
 
@@ -42,11 +42,11 @@ Początkowe próby realizacja zadania przez jedną politykę powodowały komplik
 
 Oba z etapów są bardzo zbliżone do siebie. Głównymi różnicami między etapami są inna wysokość odkładnia oraz możliwość strącenia kostki czerwonej z niebieskiej. Dzięki temu polityka druga korzysta z konfiguracji politki pierwszej z zmianą wysokości odkładania oraz dodaniem kary za ruch czerwonej kostki oraz terminacją za strącenie kostki czerwonej z niebieskiej. 
 
-Przy łączeniu polityk należy zadbać, aby kolejny etap rozpoczynał się od w stanie, w którym zakończył się etap poprzedni. Polityka pierwsza kończy się, gdy ułożona jest wieża z dwóch klocków, chwytak jest otwarty i nad kostką oraz ten stan trwa 1,5 sekundy (25 kroków). Potem osobny ruch, niezależym od polityki, przenosi ramię do HOME. Po czym następuje przełączenie na politykę drugą. Dodatkowo na początku epizodu drugiej polityki kostka czerwona jest losowo przesunięta względem niebieskiej o $\pm1$~cm centymetra w osiach X oraz Y, tak aby jak najbardziej zmniejszyć różnice miedzy etapami. 
+Przy łączeniu polityk należy zadbać, aby kolejny etap rozpoczynał się od w stanie, w którym zakończył się etap poprzedni. Polityka pierwsza kończy się, gdy ułożona jest wieża z dwóch klocków, chwytak jest otwarty i nad kostką oraz ten stan trwa 1,5 sekundy (25 kroków). Potem osobny ruch, niezależym od polityki, przenosi ramię do HOME. Po czym następuje przełączenie na politykę drugą.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.35\textwidth]{imgs/Sekwencja_wykonania_wieży.png}
+  \includegraphics[width=0.35\textwidth]{imgs/Sekwencja_wykonania_wiezy.png}
   \caption{Sekwencja wykonania zadania budowy wieży}
   \label{rys:sekwencja}
 \end{figure}

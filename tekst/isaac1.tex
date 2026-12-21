@@ -1,0 +1,73 @@
+\chapter{Środowisko trenigowe w Isaac Lab i Isaac Sim}
+
+
+Poniższy rodział opisuje wykorzystane narzędzia oraz środowisko, które pozwoliły na wytrenowanie własnych polityk. Zadaniem robota Franka Panda jest ułożenie trzech kostek na sobie, tak żeby powstała wieża. Kostki oznaczone są trzema kolorami: niebieskim, czerwonym oraz zielonym. Niebieska kostka jest wykorzystywana jako baza wieży i robot jej nie chwyta. Kostka czerwona jest układana zawsze na kostce niebieskiej, a kostka zielona na samym końcu. Do realizacji zadania wytrenowano i wykorzystano dwie polityki. Polityka pierwsza odpoiada za przenoszenie kostki czerwonej, natomiast polityka druga kostki zielonej. 
+
+
+\section{Wykorzystane narzędzia}
+
+Do wytenowania polityk wykorzystano otwartoźródłowy framework Isaac Lab, napisany w języku programowania Python. Został stworzony do uczenia i trenowania robotów, między innymi z wykorzystaniem uczenia ze wzocnieniem czy uczenia poprzez demostrancję (ang. \textit{imitation learning}). Fundementy stworzonego środowiska oparto na dwoch przykładowych zadaniach z Isaac Lab. Zadania Lift, gdzie robot uczy się przenosi kostkę do losowego punktu w przestrzeni z wykorzystaniem uczenia ze wzmocneniem, oraz Stack, w którym środowisko jest przygotowane do układania wieży z kostek z wykorzystaniem uczenia poprzez demostrancję. Kod wykorzystano na podstawie licencji BSD-3-Clause. 
+
+
+Isaac Lab działa z wykorzystaniem symulatora fizyki Isaac Sim z silnikiem fizyki PhysX. Silnik ma za zadanie w jak najlepszym stopniu odwzorować rzeczywistą fizykę. 
+
+Isaac Lab oferuje do wyboru kilka biblotek RL między innymi RSL-RL,skrl, RL-Games, Stable-Baselines3. W projekcie wykorzystano bibliotekę  RSL-RL, ponieważ została wykorzystana w przykładzie Lift oraz została stworzona do uczenia robotów na tysiącach równoległych środowiskach na karcie graficznej. Z biblioteki wykorzystano algorytm PPO.
+
+Wykorzytano Isaac Lab w wersji 3.0.0, Isaac Sim w 6.1.0 oraz RSL-RL w wersji 5.5.1.
+
+
+\section{Podejście Direct oraz Manager-Based}
+Isaac Lab oferuje dwa podejścia przy tworzeniu własnych projektów Direct oraz Manager-Based. Direct charakteryzuje się występowaniem wszystkich metod w jednej klasie środowiska. Daje większą kontrolę programistom nad kodem oraz pozwala na tworzenie środowisk z wieloma agentami. Natomiast Manager-Based składa sie z poszczególnych modułów sceny, akcji, obserwacji, zdarzeń (ang. \textit{Events}), nagród, terminacji oraz curriculum. Pozwala to na proste wprowadzanie modyfiakcji bez potrzeby zmiany pozostałego kodu. Dodatkowo przykłady Lift oraz Stack zostały oparte na Manager-Based. Dlatego też w pracy wykorzystano to podejście. Dalsze podrodziały opisują każdy z tych elementów.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{pdf/managery_schemat.pdf}
+    \caption{Struktura podejścia Manager-Based}
+    \label{rys:managery_schemat}
+\end{figure}
+
+
+\section{Opis zadania i podział na polityki}
+Zadanie rozpoczyna się od trzech kostek losowo rozłożonych na stole przed robotem. Zadaniem robota jest ułożenie wieży z tych kostek w kolejności niebieska, czerwona i zielona, liczone od podstawy. Niebieska kostka służy jako podstawa wieży i robot nie wchodzi z nią w interakcję. Zadanie zostało podzielone na dwie polityki, pierwsza odpowiada za przeniesienie kostki czerwonej na kostkę niebieską, a druga za przeniesienie kostki zielonej. Pomiędzy etapami robot ustawia się w pozycji domowej (HOME). 
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.35\textwidth]{imgs/Sekwencja_wykonania_wiezy.png}
+    \caption{Sekwencja ułożenia wieży}
+    \label{rys:sekwencja}
+\end{figure}
+
+Zadanie zostało podzielone na dwa etapy z kilku powodów. Zadania składające się z wielu etapów, są trudne do zrealizowania przez uczenie ze wzmocnieniem, ponieważ ekspoloracja jest utrudniona, a nagroda za efekt końcowy pojawia się rzadko. Dlatego często stosowaną praktyką jest podział zadania na pomniejsze etapy wykonywane kolejno~\cite{lee2021adversarialskillchaininglonghorizon}.
+
+Początkowe próby realizacja zadania przez jedną politykę powodowały komplikacje w kodzie, każdy z etapów musiał mieć warunek wykonania etapu poprzedniego oraz dodatkowe zabezpiecznia przed niepożądanymi zachowaniami.
+
+Oba z etapów są bardzo zbliżone do siebie. Głównymi różnicami między etapami jest inna wysokość odkładnia kostki oraz możliwość strącenia kostki czerwonej z niebieskiej w polityce drugiej. Dzięki temu polityka druga korzysta z konfiguracji pierwszej z niewielkimi zmianami opisanymi ....
+
+Przy łączeniu polityk należy zadbać, aby kolejny etap rozpoczynał się od momentu, w którym zakończył się etap poprzedni. Polityka pierwsza kończy się, gdy ułożona jest wieża z dwóch klocków, chwytak jest otwarty i nad kostką oraz ten stan trwa przez przynajmniej 1,5 sekundy. Potem osobny ruch, niezależy od polityki, przenosi ramię do pozycji domowej. Po czym następuje przełączenie na politykę drugą.
+
+Dodatkowym atutem podzielienia zadania na dwa etapy jest skrócenie czasu treningu. Przy wykorzystaniu karty graficznej RTX 4070 i 4096 równolegle działąjących środowisk uczących, czas treningu wynosił około dwóch godzin. Jedna polityka wymagałaby również nie tylko większej ilości iteracji, ale również wydłużeniu czasu każdego z epizodów, tak, żeby wystarczyło czasu na wykonanie obydwu etapów oraz eksplorację, co znacząco wydłużyłoby czas treningu.
+
+
+\section{Stworzenie sceny treningowej}
+Utworzona scena ma jak najwienierniej odwzorować rzeczywiste stanowisko w pracowni. Scena składa się z trzech kostek o kolorach niebieskim, czerwonym i zielonym, manipulatora Franka Panda oraz stołu. Konfigurację sceny dopełnia dodanie podłogi oraz oświetlenia oraz czujniki położenia, które umożliwiają odczytanie pozycji określonych punktów w każdym kroku symulacji. Do zadania dodano trzy punkty kolejno na końcówkach palców chwytaka prezsunięte o 46 milimetrów oraz punkt TCP, pomiędzy palcami presunięty o 10,34 cenymetra od kołnieża chwytaka. W konfigracji sceny ustawiono również parametry początkowe kostki, wymiary 50x50x50 milimetrów, masę równą 50 gramów oraz tarcie oraz sposób jego liczenia przy kontacie z inną powierzchnią oraz sprężystość. Podczas treningu pozycja, masa oraz tarcie kostek będize losowane na każdym ze stanowisk dzięki managerowi zdarzeń. Przy kontakcie dwóch powierzchni, liczy się mniejszy współczynnik tarcia. 
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{imgs/zdjecie_stanowiska.jpg}
+        \caption{Stanowisko w pracowni}
+        \label{rys:stanowisko_pracownia}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{imgs/isaac_stanowisko.png}
+        \caption{Stanowisko w Isaac Sim}
+        \label{rys:stanowisko_isaac}
+    \end{subfigure}
+    \caption{Porównianie stanowisk}
+    \label{rys:stanowiska}
+
+    
+\end{figure}
