@@ -32,7 +32,7 @@ Zadanie rozpoczyna się od trzech kostek losowo rozłożonych na stole przed rob
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.35\textwidth]{imgs/Sekwencja_wykonania_wiezy.png}
+    \includegraphics[width=0.35\textwidth]{pdf/schemat_blokowy.pdf}
     \caption{Sekwencja ułożenia wieży}
     \label{rys:sekwencja}
 \end{figure}
@@ -55,14 +55,14 @@ Utworzona scena ma jak najwienierniej odwzorować rzeczywiste stanowisko w praco
     \centering
     \begin{subfigure}[b]{0.48\textwidth}
         \centering
-        \includegraphics[width=\textwidth]{imgs/zdjecie_stanowiska.jpg}
+        \includegraphics[height=10.5cm]{imgs/zdjecie_stanowiska.jpg}
         \caption{Stanowisko w pracowni}
         \label{rys:stanowisko_pracownia}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.48\textwidth}
         \centering
-        \includegraphics[width=\textwidth]{imgs/isaac_stanowisko.png}
+        \includegraphics[height=10cm]{imgs/isaac_stanowisko.png}
         \caption{Stanowisko w Isaac Sim}
         \label{rys:stanowisko_isaac}
     \end{subfigure}
@@ -71,3 +71,26 @@ Utworzona scena ma jak najwienierniej odwzorować rzeczywiste stanowisko w praco
 
     
 \end{figure}
+
+\section{Elementy środowiska}
+Manager akcji odpowiada za poruszanie się robota. Jest to wektor składający sie z ośmiu cyfr. Siedem pierwszych odpowiada za zmianę kąta na przegubach. Przeguby robota są sterowanie w sposób przyrostowy, co oznacza ,że do ostatniej znanej pozycji jest dodawany kąt obrotu, zgodnie z poniższym wzorem. Wzór jest stosowany do każdego z przegubów. 
+\begin{equation}
+    q_{\text{zad}} = q + 0{,}03 \cdot a 
+\end{equation}
+gdzie:
+\begin{itemize}
+    \item $q_{\text{zad}}$ -- zadana pozycja przegubu [rad],
+    \item $q$ -- obecne położenie przegubu [rad],
+    \item $a$ -- wartość zmiany kąta na przegubie 
+    \item $0{,}03$ -- skala akcji [rad], 
+\end{itemize}
+
+
+Ósma liczba w wektorze akcji odpowiada za zamykanie lub otwieranie chwytaka. Sterowanie odbywa się w sposób binary, ujemna liczba oznacza zamknięcie chytaka, nieujemna jego otwarcie. Jego maksymalny rozstaw wynosi osiem centymetrów. 
+
+\subsection{Obserwacje}
+Obserwacje ze śrowiska są przedstawione w postaci weotkra składającego się z 78 liczb. Obserwacje opisują stan robota, chytaka, położenie i orientację kostek oraz ich wzajeme relacje. 
+
+
+
+\subsection{Obserwacje stanu robota}
