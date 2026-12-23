@@ -72,8 +72,25 @@ Utworzona scena ma jak najwienierniej odwzorować rzeczywiste stanowisko w praco
     
 \end{figure}
 
+
+Robot rozpoczyna każdy epizod z pozycji domowej (HOME). Jest to pozycja służąca jako pozycja początkowa jaki i pomiędzy przełączaniem polityk. Pozycja przegubów w pozycji domowej są zgodne z poniższą tabelką. 
+
+\begin{table}[H]
+    \centering
+    \caption{Pozycja domowa robota}
+    \label{tab:pozycja_domowa}
+    \begin{tabular}{lccccccc}
+    \hline
+    \textbf{Przegub} & $q_1$ & $q_2$ & $q_3$ & $q_4$ & $q_5$ & $q_6$ & $q_7$ \\
+    \textbf(Kąt [rad]) & 0 & $-0{,}3$ & 0 & $-2{,}0$ & 0 & $1{,}7$ & $0{,}785$\\
+    \hline
+    \end{tabular}
+\end{table}
+
+
 \section{Elementy środowiska}
-Manager akcji odpowiada za poruszanie się robota. Jest to wektor składający sie z ośmiu cyfr. Siedem pierwszych odpowiada za zmianę kąta na przegubach. Przeguby robota są sterowanie w sposób przyrostowy, co oznacza ,że do ostatniej znanej pozycji jest dodawany kąt obrotu, zgodnie z poniższym wzorem. Wzór jest stosowany do każdego z przegubów. 
+\subsection{Akcje}
+Manager akcji odpowiada za zamianę wyjścia polityki na polecenia dla przegubów oraz chwytaka. Akcja Jest to wektor składający sie z ośmiu cyfr. Siedem pierwszych odpowiada za zmianę kąta na przegubach. Przeguby robota są sterowanie w sposób przyrostowy, co oznacza, że do aktualnej pozycji jest dodawany kąt obrotu, zgodnie z poniższym wzorem. Wzór jest stosowany do każdego z przegubów. 
 \begin{equation}
     q_{\text{zad}} = q + 0{,}03 \cdot a 
 \end{equation}
@@ -81,16 +98,108 @@ gdzie:
 \begin{itemize}
     \item $q_{\text{zad}}$ -- zadana pozycja przegubu [rad],
     \item $q$ -- obecne położenie przegubu [rad],
-    \item $a$ -- wartość zmiany kąta na przegubie 
+    \item $a$ -- wartość zwracana przez sieć, 
     \item $0{,}03$ -- skala akcji [rad], 
 \end{itemize}
 
+Akcja jest wybierana co krok polityki czyli co 60 ms. Dodatkowo istnieje ograniczenie prędkości maksymalnie 0,3 rad/s. Przy kroku trwajacym 60 ms maksymalna zmiana kąta wynosi 0,018 rad. W wypadku gdy politka chce wykonać ruch większy niż 0,018 radiana, zostaje on przycięty do tej wartości.
 
-Ósma liczba w wektorze akcji odpowiada za zamykanie lub otwieranie chwytaka. Sterowanie odbywa się w sposób binary, ujemna liczba oznacza zamknięcie chytaka, nieujemna jego otwarcie. Jego maksymalny rozstaw wynosi osiem centymetrów. 
+Ósma liczba w wektorze akcji odpowiada za zamykanie lub otwieranie chwytaka, w sposób symetryczny. Sterowanie odbywa się w sposób binary, ujemna liczba oznacza zamknięcie chytaka, nieujemna jego otwarcie. Tak samo jak przeguby prędkość poruszania się palców chwytaka jest ograniczona w zakresie od 0,012 do 0,018 m/s. Jego maksymalny rozstaw wynosi osiem centymetrów, przy złapaniu kostki palce zatrzymują się na szrokości około pięciu centymerów.
 
 \subsection{Obserwacje}
-Obserwacje ze śrowiska są przedstawione w postaci weotkra składającego się z 78 liczb. Obserwacje opisują stan robota, chytaka, położenie i orientację kostek oraz ich wzajeme relacje. 
+Obserwacje ze środowiska są przedstawione w postaci wektora składającego się z 78 liczb. Obserwacje opisują stan robota, chytaka, położenie i orientację kostek oraz ich wzajeme relacje. W symulacji wszystkie dane są idealne, natomiast w rzeczywistości istnieje pewna niepewność pomiarów. Dlatego też do większości obserwacji dodawany jest szum tak, aby politka umiała sobie radzić z nieidealnymi wartościami. Szum to dodawana losowa wartość z rozkładu równomiernego, co oznacza, że szansa na wylosowanie danej wartości jest taka sama z zadanego przedziału. Szum jest losowany przy każdym kolejnym kroku polityki czyli co 60 ms dla każdego z 4096 stanowisk. 
+
+\begin{table}[H]
+    \centering
+    \caption{Obserwacje w środowisku wraz z szumem}
+    \label{tab:obserwacje}
+    \begin{tabular}{lcc}
+        \hline
+        \textbf{Obserwacja} & \textbf{Liczba wartości} & \textbf{Szum}\\
+        \hline
+        Pozycje przegubów i palców & 9 & $\pm 0{,}002 $ rad, m \\
+        Prędkości przegubów i palców & 9 & $\pm 0{,}02$ rad/s, m/s \\
+        Poprzednia akcja & 8 & brak \\
+        Pozycja chwytaka & 3 & $\pm 2$ mm \\
+        Orientacja chwytaka & 4 & $\pm 0{,}002$ \\
+        Pozycje kostek & 9 & $\pm 4$ mm \\
+        Orientacje kostek & 12 & $\pm 0{,}004$ \\
+        Zależności między chwytakiem a kostkami & 18 & $\pm 4$ mm \\
+        Obrót chwytaka względem kostek & 6 & $\pm 0{,}02$ \\
+        \hline
+        \textbf{Razem} & \textbf{78} & \\
+        \hline
+    \end{tabular}
+\end{table}
 
 
 
-\subsection{Obserwacje stanu robota}
+\subsubsection{Obserwacje stanu robota}
+W pierwszej kolejności do wektora obserwacji przekazano informacje opozycji oraz prędkości manipulatora Franka, jego siedmiu przegubów oraz dwóch palców chwytaka. Pozycja przegubó i palców jest liczona względem pozycji domowej*(tabela~\ref{tab:pozycja_domowa}). Gdzy ramię się tam znajduje, wartość obserwacji dla każdego z przegubów jest równa 0.  Dodatkowo dodawana jest obserwacja ostatniej wykonanej akcji polityki. Robot wykonuje polecenia z opóźnieniem, a polityka nie pamięta poprzednich kroków. Dzięki tej obserwacji polityka wie jaką akcję zleciła robotowi do wykonania. 
+
+
+\subsubsection{Pozycja oraz orientacja chwytaka}
+
+Wektor obserwacji oprócz pozycji i prędkości przegubów zawiera również pozycję oraz orientację chwytaka, liczone względem podstawy robota. Pozycja punktu między palcami jest zapisana w postaci X,Y,Z, a orientacja to kwaternion. Pozycję chwytaka można wyliczyć z kąta przegubów, pomimo tego dodano kolejną obserwację, tak aby sieć nie musiała uczyć sie tej zależności i przyśpieszyć trenining. 
+
+
+\subsubsection{Pozycje, orientacje kostek oraz ich zależności między chwytakiem}
+
+Najbardziej rozbudowaną grupą jest obserwacja, która dokłanie opisuje położenia kostek w środowisku treningowym. Pozycja kostek zapisana jest w postaci $x$,$y$,$z$ względem bazy robota, tak samo jak obserwacja położenia chwytaka. Orientacja kostek jest zapisana w postaci kwaternionów. Dodatkowo dodany jest wektor odległości chwtytaka od każdej z kostek oraz relacje między nimi. Pozycje kostek względem siebie są przedstawione zgodnie z wzorami poniżej.
+
+\begin{equation}
+    p_{\text{nieb}} - p_{\text{czer}}, \quad
+    p_{\text{czer}} - p_{\text{ziel}}, \quad
+    p_{\text{nieb}} - p_{\text{ziel}} 
+\end{equation}
+
+Mała literka p to skrót od słowa pozycja, zapisana w postaci $x$,$y$,$z$ względem bazy robota. 
+
+Dodano również obserwację, która mówi jak obrócony jest chwytak względem każej z kostek. Dla każdej z kostek jest to para liczb $\sin(4\alpha)$ i $\cos(4\alpha)$, gdzie $\alpha$ oznacza kąt między chytakiem a kostką. Cosinus określa, jak bardzo chwytak jest przekręcony względem ścianek kostek, a sinus, w którą stronę. Liczba cztery wynika z tego, że kostka wygląda tak samo co 90 stopni. Celem tej obserwacji jest ustawienie palców chwytaka równolegle do ścianek kostki, co zapewnia najlepsze warunki do chwytu. 
+
+
+\subsubsection{Punkt wyjścia budowania obserwacji dla własnego środwiska}
+
+Punktem wyjścia budowania obsweracji dla środowsika było przykładowe środowisko dla zadania Stack z wykorzystaniem uczenia przez imitację. Zostały usunięte powtórzone dane takie jak pozycje i orientacje kostek oraz palców oraz dodano obrót chwytaka względem kostek. Dodana obserwacja wynikła z problemu jakim było nierównoległe obracanie chwytaka względem płaszczyzny ścianek kostek. Dodano również szum do obseracji. 
+
+
+\section{Zdarzenia}
+
+Manadżer zdarzeń odpowiada za modyfikowanie warunków w środowisku uczącym. Celem modyfikacji jest nauczenie modelu róznych warunków tak, aby nie uczył sie wykonywać sekwencji na pamięć, ale żeby potrafił wykonać zadanie oraz zmniejszanie różnic pomiędzy symulacją, a rzeczywistością. Zdarzenia występują na starcie treningu oraz na początku każdego z epizodu. 
+
+
+\begin{table}[H]
+    \centering
+    \caption{Zdarzenia w środowisku uczącym}
+    \label{tab:zdarzenia}
+    \begin{tabular}{ll}
+        \hline
+        \textbf{Element losowany} & \textbf{Zakres} \\
+        \hline
+        \multicolumn{2}{c}\textit{Na starcie treningu} \\
+        \hline
+        Masa kostek & 30--70 g \\
+        Tarcie statyczne kostek & 0,2--0,5\\
+        Tarcie dynamiczne kostek & 0,15--0,45\\
+        Sprężystość kostek & 0,2--0,5\\
+        \hline
+        \multicolumn{2}{c}{\textit{Na początku każdego epizodu}}\\
+        \hline
+        Położenie kostek & $x$: 0,35--0,55 m, $y$: $\pm0{,}2$ m\\
+        Obrót kostek & $\pm 180^\circ$ \\
+        Ściana, na której leży kostka & dowolna z 6 ścian \\
+        Kąty przegubów ramienia & pozycja domowa, $\sigma = 0{,}1$ rad \\
+        Wzmocnienia regulatora PD & mnożnik 0,75--2,0 \\
+        Prędkość palców chwytaka & 0,012--0,018 m/s\\
+        \hline
+    \end{tabular}
+\end{table}
+
+
+
+\subsubsection{Zdarzenia robota}
+Jednym ze zdarzeń jest dodanie szumu do pozycji startowej, tak aby polityka wiedziała jak się zachować w przypadku trochę innej niż pozycja domowa. Szum ma rozkład normalny o $\sigma = 0{,}1$, co daje około 6 stopni odchylenia. Dodatkowo dodano losowanie wzmocnień PD regulatora robota przez mnożnik od 0,75-2,0. Tak, aby agent potrafił poradzić sobie z różnymi ustawieniami i różnicami między symulacją a rzeczywistością.
+
+
+\subsubsection{Kostki}
+Głównym zdarzeniem, dzięki któremu polityka uczy się wykonywać zadanie, a nie tylko je zapamiętać jest losowanie pozycji kostek na start każdego epizodu. Pozycje są losowane w osi $x$ od 0,35-0,50 m przed podstawą robota oraz na boki w za
