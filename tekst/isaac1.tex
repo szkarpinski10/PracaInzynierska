@@ -198,8 +198,125 @@ Manadżer zdarzeń odpowiada za modyfikowanie warunków w środowisku uczącym. 
 
 
 \subsubsection{Zdarzenia robota}
-Jednym ze zdarzeń jest dodanie szumu do pozycji startowej, tak aby polityka wiedziała jak się zachować w przypadku trochę innej niż pozycja domowa. Szum ma rozkład normalny o $\sigma = 0{,}1$, co daje około 6 stopni odchylenia. Dodatkowo dodano losowanie wzmocnień PD regulatora robota przez mnożnik od 0,75-2,0. Tak, aby agent potrafił poradzić sobie z różnymi ustawieniami i różnicami między symulacją a rzeczywistością.
+Jednym ze zdarzeń jest dodanie szumu do pozycji startowej, tak aby polityka wiedziała jak się zachować w przypadku trochę innej niż pozycja domowa. Szum ma rozkład normalny o $\sigma = 0{,}1$ radiana, co daje około 6 stopni odchylenia. Dodatkowo dodano losowanie wzmocnień PD regulatora robota przez mnożnik od 0,75-2,0, tak, aby polityka potrafiła poradzić sobie z różnymi ustawieniami i różnicami między symulacją a rzeczywistością.
 
 
-\subsubsection{Kostki}
-Głównym zdarzeniem, dzięki któremu polityka uczy się wykonywać zadanie, a nie tylko je zapamiętać jest losowanie pozycji kostek na start każdego epizodu. Pozycje są losowane w osi $x$ od 0,35-0,50 m przed podstawą robota oraz na boki w za
+\subsubsection{Zdarzenia kostek}
+Głównym zdarzeniem, dzięki któremu polityka uczy się wykonywać zadanie, a nie tylko je zapamiętać jest losowanie pozycji oraz obrotu kostek na start każdego epizodu. Do tego zadania wykorzystano funkcję z zadania Stack z Isaac Lab przygotowanego pod uczenie przez naśladowanie. Kostka zawsze leżała na stole tą samą ścianką, ale była obracana względem osi pionowej. Po wytrenowaniu modelu okazało się, że polityka ma problemy z chytaniem czerwonej kostki. Pomimo, że kostka wygląda identycznie leżąc na każdej ze ścianek, sieć otrzymuje inne kwaterniony i ma problemy z nieznaną sytuacją. Dlatego też funkcja została zmodyfikowana, tak aby kostka obracała się w pełnym zakresie i mogła leżeć na każej z 6 ścianek. Po tej modyfikacji skuteczność chwytania zauważalnie wzrosła. 
+Pozycje są losowane w osi $x$ od 0,35-0,55 m przed podstawą robota oraz na boki w zakresie $\pm$ 20 cenymetrów. Środki kostek są losowane przynjaniej 10 cenymetrów od siebie, wynika to z zastosowania chwytaka, który potrzebuje wolnej przestrzeni, aby nie uderzyć w inne kostki przy chwytaniu. 
+Dodatkowo w treningu losowane jest tarcie, masa oraz sprężystość kostek. Wartości te są losowane na początku treningu dla każdego z 4096 stanowisk. 
+
+Zakres losowania masy kostek został dobrany względem bazowej masy kostki. Kostki ważą 50 gramów tak wiec dodano i odkęto 20 i powstał zakres. Współczynnik tarcia, został obliczony przy wykonaniu prostego doświadczenia, kładąc dwie kostki na sobie, a następnie powolnym przechylaniu wieży. Górna kostka zaczęła się zsuwać przy kącie około $20^\circ$. Jest to moment, gdy siła tarcia jest równa składowej siły grawitacji, która powoduje jej zsuwanie. 
+
+\begin{equation}
+    mg\sin\theta = \mu_s \, mg\cos\theta
+\end{equation}
+
+Po uroszczeniu równania otrzmano:
+\begin{equation}
+\mu_s = \tan\theta = \tan20^\circ \approx 0{,}36
+\end{equation}
+\noindent gdzie $m$ to masa kostki, $g$ to przyśpieszenie ziemskie, a $\theta$ to kąt nachylenia. Ponieważ były to wyznacznie tylko orientacyjen zwiększono zakres losowania współczynnika od 0,2-0,5. Sprężystość kostek przyjęto szacunkowo w zakresie od 0,2-0,5.
+
+
+\subsubsection{Zdarzenia chwytaka}
+
+Na początku każdego epizodu losowana jest prędkość poruszania się palców chwytaka z zakresu od 0,012-0,018 m/s. Celem takiego zdarzenia było wyuczenie polityki, żeby podnosić kostkę po poprawnym jej chwyceniu, a nie po stałej ilości kroków. 
+
+\subsubsection{Zdarzenia w polityce drugiej}
+Główną różnicą w zdarzeniach w polityce drugiej jest inny układ startowy kostek. Czerwona kostka jest już ułożona na niebieskiej. Dodatkowo jest istnieje losowe przesunięcie $\pm 1$ centymetr w osiach $x$,$y$, co ma na celu symulować niedokładność polityki pierwszej. 
+
+\section{Terminacje}
+W wypadku, gdy robot strąci kostkę ze stołu natępuje terminacja epizodu. Bez wszystkich kostek robot nie jest w stanie wykonać poprawnie całej sekwencji, dlatego też przy pomocy manadżera terminacji epizod kończy się. Istnieją dwa rodzaje zakończenia epizodu, podczas jego trwania lub na jego koniec. Maksymalny czas trwania epizodu w obydwu politykach trwa 1000 krokow czyli 60 sekund. 
+
+
+\begin{table}[H]
+    \centering
+    \caption{Warunki zakończenia epizodu}
+    \label{tab:termiacje}
+    \begin{tabular}{lll}
+        \hline
+        \textbf{Terminacja} & \textbf{Warunek} & \textbf{Polityka}\\
+        \hline
+        Koniec czasu & upłynięcie 60 sekund & 1 i 2\\
+        Zrzucenie kostki & środek kostki 5 cenymetrów poniżej blatu & 1 i 2 \\
+        Przewrócenie ułożeonej wieży & wieża stała min. 0,6 sekundy, po czym została zniszczona & 1 i 2\\
+        Zniszczenie wieży startowej & czerwona kostka została zrzucona z niebieskiej & 2 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Ułożenie wieży nie powoduje zakończenia epizodu. Ułożona wieza daje nagrodę do końca epizodu oraz po jej ułożeniu nagradzane jest ustawienie się ramienia w pozycji domowej. Dotrwanie do końca czasu w raz z rosnącymi nagrodami służyło jako miara postępu treningu. Stabilność wieży jest sprawdzana przez 10 kroków. Dzięki temu epizod kończy się tylko po przewróceniu już ułożonej wieży, a nie są brane pod uwagę niedokładne odłożenia kostki. W polityce drugiej dodano terminację, która sprawdza przesunięcie czerwonej kostki względem niebieskiej. Gdy czerwona jest presunięta o więcej niż 2,5 cenymetra następuje terminacja. Ma to na celu nie tylko trafiać w sytuacje gdy robot zrzuci kostkę całkowicie, ale również jej trącenia. 
+
+
+\subsection{Nagrody}
+
+Rolą nagród poczas uczenia jest przekazanie polityce informacji zwrotnej, czy ruchy, które wykonuje są pożądane. Gdyby nagroda była przyznawana tylko za postawioną wieżę, robot praktycznie nigdy nie odkryłby tego stanu ani sposobu, jak do niego dojść. Z tego powodu nagradzany jest każdy z pomniejszych etapów, co prowadzi do wykonania pełnego zadania. W obydu politykach można wyróznić poszczególne etapy:
+
+\begin{enumerate}
+    \item dojazd do kostki,
+    \item chwyt i podniesienie kostki,
+    \item przeniesienie kostki nad miejsce odłożenia,
+    \item odłożenie i puszczenie kostki,
+    \item powrót do pozycji domowej.
+\end{enumerate}
+
+W każdym kroku polityki nagroda jest liczona jako ważona suma wszystkich składowych:
+
+\begin{equation}
+    r_t = \Delta t \sum_{i} w_i \,f_i
+\end{equation}
+
+\noindent gdzie $f_i$ to wartość $i$-tej nagrody, $w_i$ to jej waga, a $Delta t = 0{,}06$ s to czas trwana jednego kroku polityki. Nagrody z ujemnymi wagami pełnią rolę kar.
+
+
+\begin{table}[H]
+    \centering
+    \caption{Nagrody i kary wykorzystane w treningu}
+    \label{tab:nagrody}
+    \begin{tabularx}{\textwidth}{lXc}
+        \hline
+        \textbf{Nazwa} & \textbf{Za co jest przyznawana} & \textbf{Waga} \\
+        \hline
+        \multicolumn{3}{c}{\textit{Dojazd do kostki}} \\
+        \hline
+        Dojazd zgrubny & zbliżenie chwytaka do kostki, $\sigma = 0{,}4$ & 1 \\
+        Dojazd dokładny & zbliżenie chwytaka do kostki, $\sigma = 0{,}1$ & 1 \\
+        \hline
+        \multicolumn{3}{c}{\textit{Chwyt i podniesienie}} \\
+        \hline
+        Wyrównanie w poziomie & chwytak nad środkiem kostki & 2 \\
+        Obrót chwytaka & palce równolegle do ścianek kostki & 1 \\
+        Wysokość chwytu & zamykanie palców przy środku kostki & 3 \\
+        Podniesienie & środek kostki powyżej 4 cm nad stołem & 3 \\
+        \hline
+        \multicolumn{3}{c}{\textit{Przeniesienie}} \\
+        \hline
+        Przeniesienie zgrubne & zbliżenie kostki do celu, $\sigma = 0{,}3$ & 4 \\
+        Przeniesienie dokładne & zbliżenie kostki do celu, $\sigma = 0{,}05$ & 2 \\
+        \hline
+        \multicolumn{3}{c}{\textit{Odłożenie}} \\
+        \hline
+        Ułożona wieża & nieruchoma kostka na kostce docelowej & 50 \\
+        Puszczenie kostki & otwarcie chwytaka, gdy kostka jest u celu & 30 \\
+        Dokładność puszczenia & mała wysokość, przesunięcie i prędkość w chwili puszczenia & $0 \rightarrow 30$ \\
+        \hline
+        \multicolumn{3}{c}{\textit{Powrót do pozycji domowej}} \\
+        \hline
+        Powrót zgrubny & zbliżenie do pozycji domowej, $\sigma = 3$ & 10 \\
+        Powrót dokładny & zbliżenie do pozycji domowej, $\sigma = 1$ & 30 \\
+        \hline
+        \multicolumn{3}{c}{\textit{Kary}} \\
+        \hline
+        Zejście obok środka & zjazd do kostki ponad 1 cm od jej środka & $0 \rightarrow -10$ \\
+        Ruch ułożonych kostek & prędkość kostek, które mają stać w miejscu & $0 \rightarrow -50$ \\
+        Zmiana akcji & różnica między kolejnymi akcjami & $-0{,}0001 \rightarrow -0{,}009$ \\
+        Wielkość akcji & duże wartości akcji & $0 \rightarrow -0{,}0045$ \\
+        Przewrócenie wieży & przewrócenie ułożonej wieży & $-300$ \\
+        Zniszczenie wieży startowej & przesunięcie czerwonej kostki (polityka 2) & $0 \rightarrow -300$ \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+
+\subsubsection{Nagrody za dojazd do kostki}
