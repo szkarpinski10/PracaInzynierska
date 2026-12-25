@@ -320,3 +320,63 @@ W każdym kroku polityki nagroda jest liczona jako ważona suma wszystkich skła
 
 
 \subsubsection{Nagrody za dojazd do kostki}
+Pierwszy etap zadania jest realizowany przez nagrodę rosnącą wraz z zmniejszaniem się odległości chwytaka do kostki. Przyjmuje ona wartości, gdzie 0 oznacza chwytak daleko od koski, a 1 przy kostce. 
+
+
+\begin{equation}
+    f = 1 - \tanh\left(\frac{d}{\sigma}\right)
+\end{equation}
+
+\noindent gdzie $d$ to odległość punktu między palcami od środka kostki $\sigma$ określa, z jak daleka działa nagroda.
+
+Zastosowano dwie takie nagrody, jednak z różnymi wartoścami $\sigma$, 0,4 oraz 0,1. Nagroda z $\sigma = 0,4$ (\texttt{reaching\_object}) działa jako nagroda zgrubna. Naprowadza ramię z większej odległości, ale w pobliżu kostki wartość nagrody prawie się nie zmienia. Nagroda z $\sigma = 0,1$ (\texttt{reaching\_object\_fine\_grained}) działa jako nagroda dokładna. Ma mniejszy zasięg działania, ale większą czułośc co zachęca agenta do dokłaniejszego ustwaiania chwytaka. 
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{pdf/tanh_sigma.pdf}
+    \caption{Wartość nagrody za zbliżanie w zależności od odległości chwytaka od kostki}
+\label{wyk:tanh}
+\end{figure}
+
+Na wykresie~\ref{wyk:tanh} widć, że nagroda dokładna zaczyna działać dopiero w odległości mniejszej niż 30 cenymetrów. Z większej odległości za naprowadzenie chwytaka nad kostkę odpowiada nagroda zgrubna.
+
+\subsubsection{Podniesienie i przeniesienie kostki}
+
+Nagroda za podniesienie (\texttt{lift\_object}) jest przyznawana, gdy środek kostki znajdzie się powyżej 4 cenymetrów nad stołem, czyli kostka zostanie podniesiona na przynajmniej 1,5 centymetra:
+
+\begin{equation}
+    f_{\text{pod}} = 
+    \begin{cases}
+        1 & \text{gdy } z_k>0{,}04~\text{m}\\
+        0 & \text{w przeciwnym razie}
+    \end{cases}
+    \label{eq:podniesienie}
+\end{equation}
+
+gdzie
+\begin{itemize}
+    \item $z_k$ to wysokość środka chwytanej kostki względem płaszczyzny stołu.
+\end{itemize}
+
+Nagradzany jest sam efetk końcowy, a nie sposób w jaki robot ma podnieść kostkę. Nagroda nie mówi, jak ustawić chwytak ani kiedy go zamknąć. Warunek jest również spełniony wtedy, gdy kostka leży ułożona na innej kostce, więc nagroda nie znika po poprawnym zbudowaniu wieży.
+
+\subsubsection{Nagrody za przeniesienie kostki}
+Jest to zmodyfikowna nagroda z przykładu Lift z Isaac Lab. W przykładzie celem jest losowy punkt w prezstrzeni, natomiast w tym zadaniu jest to punkt położony 5 centymetrów nad środkiem kostki docelowej, czyli niebiesiej w polityce pierwszej i czerwonej w polityce drugiej. Nagroda rośnie wraz ze zbliżaniem się podniesionej kostki do tego punktu:
+
+\begin{equation}
+    f_{\text{przy}}=
+    \begin{cases}
+        1 - \tanh\left(\dfrac{d}{\sigma}\right) & \text{gdy } z_k > 0{,}04~\text{m}\\
+        0 & \text{w przeciwnym razie}
+    \end{cases}
+    \label{eq:przenoszenei}
+\end{equation}
+
+\noindent gdzie:
+\begin{itemize}
+    \item $z_k$ -- wysokość środka przenoszonej kostki nad stołem,
+    \item -- odległość środka przenoszonej kostki od punktu docelowego,
+    \item -- parametr określający zasięg oraz czułość działania nagrody.
+\end{itemize}
+
+Żeby nagroda działała, kostka musi być w powietrzu, tak aby robot nie przesuwał jej po stole. Podobnie jak przy dojeździe do kostki zastosowano dwa warianty zgrubny z $\sigma = 0{,}3$ m (\texttt{object\_goal\_tracking}), który naprowadza kostke z większej odległości, oraz dokładny z $\sigma = 0{,}05$ m (\texttt{object\_goal\_tracking\_fine\_grained}), który poprawia dokładność ustawienia nad celem. 
