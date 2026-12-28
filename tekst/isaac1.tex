@@ -255,8 +255,7 @@ Rolą nagród poczas uczenia jest przekazanie polityce informacji zwrotnej, czy 
 
 \begin{enumerate}
     \item dojazd do kostki,
-    \item chwyt i podniesienie kostki,
-    \item przeniesienie kostki nad miejsce odłożenia,
+    \item podniesienie i przeniesienie kostki,
     \item odłożenie i puszczenie kostki,
     \item powrót do pozycji domowej.
 \end{enumerate}
@@ -274,49 +273,53 @@ W każdym kroku polityki nagroda jest liczona jako ważona suma wszystkich skła
     \centering
     \caption{Nagrody i kary wykorzystane w treningu}
     \label{tab:nagrody}
-    \begin{tabularx}{\textwidth}{lXc}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular}{lp{4.8cm}cl}
         \hline
-        \textbf{Nazwa} & \textbf{Za co jest przyznawana} & \textbf{Waga} \\
+        \textbf{Nazwa} & \textbf{Opis} & \textbf{Waga} & \textbf{Pochodzenie} \\
+        \hline\hline
+        \multicolumn{4}{c}{\textbf{Dojazd do kostki}} \\
         \hline
-        \multicolumn{3}{c}{\textit{Dojazd do kostki}} \\
+        Dojazd zgrubny & odległość chwytaka od kostki, $\sigma = 0{,}4$ m & 1 & zmodyfikowana \\
+        Dojazd dokładny & odległość chwytaka od kostki, $\sigma = 0{,}1$ m & 1 & Isaac Lab \\
+        \hline\hline
+        \multicolumn{4}{c}{\textbf{Podniesienie i przeniesienie}} \\
         \hline
-        Dojazd zgrubny & zbliżenie chwytaka do kostki, $\sigma = 0{,}4$ & 1 \\
-        Dojazd dokładny & zbliżenie chwytaka do kostki, $\sigma = 0{,}1$ & 1 \\
+        Podniesienie & środek kostki powyżej 4 cm nad stołem & 3 & Isaac Lab \\
+        Przeniesienie zgrubne & odległość kostki od celu, $\sigma = 0{,}3$ m & 4 & zmodyfikowana \\
+        Przeniesienie dokładne & odległość kostki od celu, $\sigma = 0{,}05$ m & 2 & zmodyfikowana \\
+        \hline\hline
+        \multicolumn{4}{c}{\textbf{Odłożenie}} \\
         \hline
-        \multicolumn{3}{c}{\textit{Chwyt i podniesienie}} \\
+        Ułożona wieża & nieruchoma kostka na kostce docelowej, chwytak otwarty & 50 & zmodyfikowana \\
+        Puszczenie kostki & otwieranie palców, gdy kostka jest u celu & 30 & własna \\
+        \hline\hline
+        \multicolumn{4}{c}{\textbf{Powrót do pozycji domowej}} \\
         \hline
-        Wyrównanie w poziomie & chwytak nad środkiem kostki & 2 \\
-        Obrót chwytaka & palce równolegle do ścianek kostki & 1 \\
-        Wysokość chwytu & zamykanie palców przy środku kostki & 3 \\
-        Podniesienie & środek kostki powyżej 4 cm nad stołem & 3 \\
+        Powrót zgrubny & odległość od pozycji domowej, $\sigma = 3$ rad & 10 & własna \\
+        Powrót dokładny & odległość od pozycji domowej, $\sigma = 1$ rad & 30 & własna \\
+        \hline\hline
+        \multicolumn{4}{c}{\textbf{Poprawa chwytu i odkładania}} \\
         \hline
-        \multicolumn{3}{c}{\textit{Przeniesienie}} \\
+        Wyrównanie w poziomie & chwytak nad środkiem kostki & 2 & własna \\
+        Obrót chwytaka & palce równolegle do ścianek kostki & 1 & własna \\
+        Wysokość chwytu & zamykanie palców przy środku kostki & 3 & własna \\
+        Dokładność puszczenia & położenie i prędkość w chwili puszczenia & $0 \to 30$ & własna \\
+        Zejście obok środka & zjazd do kostki ponad 1 cm od jej środka & $0 \to -10$ & własna \\
+        Ruch ułożonych kostek & prędkość kostek, które mają stać w miejscu & $0 \to -50$ & własna \\
+        \hline\hline
+        \multicolumn{4}{c}{\textbf{Pozostałe kary}} \\
         \hline
-        Przeniesienie zgrubne & zbliżenie kostki do celu, $\sigma = 0{,}3$ & 4 \\
-        Przeniesienie dokładne & zbliżenie kostki do celu, $\sigma = 0{,}05$ & 2 \\
+        Zmiana akcji & różnica między kolejnymi akcjami & $-0{,}0001 \to -0{,}009$ & Isaac Lab \\
+        Wielkość akcji & suma kwadratów akcji & $0 \to -0{,}0045$ & Isaac Lab \\
+        Przewrócenie wieży & przewrócenie ułożonej wieży & $-300$ & własna \\
+        Zniszczenie wieży & przesunięcie czerwonej kostki z wieży startowej (tylko polityka 2) & $0 \to -300$ & własna \\
         \hline
-        \multicolumn{3}{c}{\textit{Odłożenie}} \\
-        \hline
-        Ułożona wieża & nieruchoma kostka na kostce docelowej & 50 \\
-        Puszczenie kostki & otwarcie chwytaka, gdy kostka jest u celu & 30 \\
-        Dokładność puszczenia & mała wysokość, przesunięcie i prędkość w chwili puszczenia & $0 \rightarrow 30$ \\
-        \hline
-        \multicolumn{3}{c}{\textit{Powrót do pozycji domowej}} \\
-        \hline
-        Powrót zgrubny & zbliżenie do pozycji domowej, $\sigma = 3$ & 10 \\
-        Powrót dokładny & zbliżenie do pozycji domowej, $\sigma = 1$ & 30 \\
-        \hline
-        \multicolumn{3}{c}{\textit{Kary}} \\
-        \hline
-        Zejście obok środka & zjazd do kostki ponad 1 cm od jej środka & $0 \rightarrow -10$ \\
-        Ruch ułożonych kostek & prędkość kostek, które mają stać w miejscu & $0 \rightarrow -50$ \\
-        Zmiana akcji & różnica między kolejnymi akcjami & $-0{,}0001 \rightarrow -0{,}009$ \\
-        Wielkość akcji & duże wartości akcji & $0 \rightarrow -0{,}0045$ \\
-        Przewrócenie wieży & przewrócenie ułożonej wieży & $-300$ \\
-        Zniszczenie wieży startowej & przesunięcie czerwonej kostki (polityka 2) & $0 \rightarrow -300$ \\
-        \hline
-    \end{tabularx}
+    \end{tabular}
 \end{table}
+
 
 
 \subsubsection{Nagrody za dojazd do kostki}
@@ -375,8 +378,88 @@ Jest to zmodyfikowna nagroda z przykładu Lift z Isaac Lab. W przykładzie celem
 \noindent gdzie:
 \begin{itemize}
     \item $z_k$ -- wysokość środka przenoszonej kostki nad stołem,
-    \item -- odległość środka przenoszonej kostki od punktu docelowego,
-    \item -- parametr określający zasięg oraz czułość działania nagrody.
+    \item $d$ -- odległość środka przenoszonej kostki od punktu docelowego,
+    \item $\sigma$ -- parametr określający zasięg oraz czułość działania nagrody.
 \end{itemize}
 
 Żeby nagroda działała, kostka musi być w powietrzu, tak aby robot nie przesuwał jej po stole. Podobnie jak przy dojeździe do kostki zastosowano dwa warianty zgrubny z $\sigma = 0{,}3$ m (\texttt{object\_goal\_tracking}), który naprowadza kostke z większej odległości, oraz dokładny z $\sigma = 0{,}05$ m (\texttt{object\_goal\_tracking\_fine\_grained}), który poprawia dokładność ustawienia nad celem. 
+
+
+
+\subsubsection{Odłożenie kostki i budowa wieży}
+Głównym celem zadania jest zbudowanie wieży, dlatego nagroda za taki stan ma największą wagę ze wszystkich nagród. Nagroda (\texttt{cube\_2\_on\_cube\_1}) jest przyznawana, gdy kostka przenoszona znajduje się na kostce docelowej, przesunięcie ich środków jest mniejsze niż dwa cenymetry oraz chwytak jest otwarty. Dodatkowo wartość nagrody jest zależna od prędkości kostki układanej. Nagroda jest największa, gdy kostka się nie porusza i maleje wraz ze wzrostem jej prędkości. Ma to na celu poprawę odkładania kostki. 
+
+\begin{equation}
+    f_{\text{wie}}=
+    \begin{cases}
+        1 - \tanh\left(\dfrac{v}{\sigma_v}\right) & \text{gdy } d_{xy} < 2~\text{cm, kostka jest na górze i chwytak jest otwarty}\\ 
+        0 & \text{w przeciwnym razie}
+    \end{cases}
+\end{equation}
+
+
+Sama nagroda za ułożoną wieżę nie byla wystarczająca, aby polityka odkryła otwieranie chwytaka i budowę wieży, dlatego dodano nagrodę za otwieranie chwytaka(\texttt{release}). Celem nagrody jest doprowadzenie chwytaka do pełnego otwarcia nad wieżą.
+
+\begin{equation}
+    f_{\text{pus}} = o \cdot \left(1-\tanh\left(\frac{d}{\sigma}\right)\right)
+\end{equation}
+
+gdzie:
+\begin{itemize}
+    \item $o$ -- stopień otwarcia chwytaka,
+    \item $d$ -- odległość kostki od punktu docelowego,
+    \item $\sigma$ -- czułość funkcji, równe 0{,}02 m.
+\end{itemize}
+Nagroda jest zbudowana z dwóch elementów. Pierwszym jest stopień otwarcia chywtaka, który rośnie liniowo od 0 do 1 dla rozstawu palców chwytaka od 7,4 do 8 cenymetrów. Przy mniejszym rozstawie nagroda jest równa 0, aby premiować tylko w pełni otwarty chwytak. Drugi czynnik sprawdza odległość kostki od punktu docelowego. Mała wartość $\sigma$ powoduje, że nagradzane jest otwieranie tylko w pobliżu kostki na której ma stanąć przenoszona kostka. 
+
+
+\subsubsection{Powrót do pozycji domowej}
+
+Pomimo, że głównym zadaniem jest ułożenie wieży, epizod nie kończy się po spełnieniu tego warunku. Dodatkowo przy podziale zadania na dwie polityki nalezy zadbać o zakończenie pierwszej polityki w miejscu rozpoczęcia drugiej. Dlatego też dodano nagrodę za ustawienie się ramienia w pozycji domowej po ułożeniu wieży. 
+
+\begin{equation}
+  f_{\text{pow}} = c \cdot \min\!\left(\frac{h}{0{,}13~\text{m}},\, 1\right) \cdot \left(1 - \tanh\left(\frac{e}{\sigma}\right)\right)
+  \label{eq:powrot}
+\end{equation}
+\begin{equation}
+  e = \sqrt{\sum_{j=1}^{7} \left(q_j - q_j^{\text{HOME}}\right)^2}
+  \label{eq:powrot_e}
+\end{equation}
+gdzie:
+\begin{itemize}
+  \item $c \in \{0, 1\}$ -- równe 1, gdy wieża stoi, a palce chwytaka są otwarte,
+  \item $h$ -- wysokość TCP nad środkiem górnej kostki (wartości ujemne przyjmowane jako 0),
+  \item $e$ -- odległość ułożenia ramienia od pozycji startowej w przestrzeni przegubów,
+  \item $q_j$, $q_j^{\text{HOME}}$ -- aktualny kąt $j$-tego przegubu i jego kąt w pozycji startowej [rad],
+  \item $\sigma$ -- parametr szerokości funkcji: 3~rad (wariant zgrubny) lub 1~rad (wariant dokładny).
+\end{itemize}
+
+Czynnik h ma na celu zachęcenie robota, aby najpierw podniósł ramię do góry, a dopiero potem wrócił do pozycji domowej, tak aby zminimalizować ryzyko strącenia kostki z wieży. Nagroda występuje w dwóch wariantach zgrubnym $\sigma = 3$ oraz dokladnym $\sigma = 1$.
+
+
+\subsection{Nagrody poprawiające chwyt oraz odkładanie}
+Powyższe nagrody pozwoliły na wytrenowanie polityki, która wykonywała poprawnie całą sekwencje w Isaacu. Testy w MuJoCo oraz w rzeczywistości pokazały jednak, że są one nie wystarczające. Z tego powodu dodano dodatkowe nagrody pomocnicze. 
+
+\subsubsection{Ustawienie chwytaka nad kostką}
+Jest to nagroda pomocnicza (\texttt{xy\_align}), której zadaniem jest poprawa jakości chwytania klocków. Wartość nagrody zależy od odległości punktu TCP od środka kostki w płaszczyźnie XY:
+
+\begin{equation}
+    r_{xy} = 1 -\tanh\left(\frac{d_{xy}}{\sigma}\right)
+\end{equation}
+
+
+gdzie:
+\begin{itemize}
+    \item $d_{xy}$ -- odległość punktu TCP od środka kostki w płaszczyźnie XY,
+    \item $\sigma = 0{,}02$~m -- parametr określający czułość działania nagrody.
+\end{itemize}
+
+
+Nagroda jest przyznawana po spełneniu dwóch warunków. Gdy TCP znajduje się bliżej niż 10 cenymetrów nad środkiem kostki. Dzięki czemu nagroda nie ingeruje w główną trajektorię ruchu, a jedynie poprawia ustawienie chwytakana jej końcu, oraz kostka leży na stole, dzięki czemu działa tylko przy podnoszeniu. Wartość $\sigma$ została tak dobrana, aby już niewielkie przesunięcie wyraźnie zmniejszało nagrodę, co skłania robota do prezyzyjnego ustawiania chwytaka. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{pdf/xy_align.pdf}
+    \caption{Wartość nagrody za ustawienie chwytaka nad kostką}
+\end{figure}
+
