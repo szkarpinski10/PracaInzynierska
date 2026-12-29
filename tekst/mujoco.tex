@@ -1,7 +1,15 @@
-\section{MuJoCo}
-MuJoCo (Multi Joint dynamics with Contact) to symulator fizyki umożliwiający symulowanie oraz pracę z robotami. W pracy został wykorzystany jako niezależy test walidacyjny wytrenowanych polityk. W Isaaacu cały trening odbywa się na silniku fizyki PhysX, MuJoCo umożlwaia sprawdzenie wytrenowanych polityk w innym silniku fizycznym. Jest to standarowe podejście przy testowaniu polityk i jest to zwane walidacją sim2sim. Dodatkowym atutem takiego podejścia jest większa pewność/bezpieczenstow? że pierwsze testy polityki na rzeczywisym robocie będą bardziej przewidywalne. 
+\chapter{Walidacja polityk w symulatorze MuJoCo}
+MuJoCo (\textit{Multi Joint dynamics with Contact}) to symulator fizyki umożliwiający pracę z modelami robotów w własnym witrualnym środowisku. W pracy został wykorzystany jako niezależy test walidacyjny wytrenowanych polityk. W Isaac Lab cały trening odbywa się na silniku fizyki PhysX dlatego polityka, może nauczyć się wykonywac zadanie wykorzystując niedoskonałości tego symulatora. MuJoCo korzysta z innego silnika fizyki, co pozwala sprawdzić czy polityka poradzi sobie z wykoananiem zadania również w innym środowisku. Jest to standarowe podejście zwane walidacją sim2sim. Dodatkowym atutem takiego podejścia jest większe bezpieczeństwo, ponieważ część błędów można wykryć przed pierwszym uruchomieniem na rzeczywisym robocie. Dodatkowym atutam takiego podejsca jest lepsze przygotowanie się i zrozumienei co potrzeba na prawdziwego robota, poniewaz dzieje sie to w bardzo podobny sposób, wykorzystuje sie inne sterowanie bo tam panda\_py czy moze to juz za szczegółowo. 
 
-W symulatorze odwzorowano rzeczywistą scenę tak samo jak w Isaacu i rzeczywistości.
+
+\section{Środowisko testowe}
+
+Podobnie jak w Isaac Lab, scena w MuJoCo musi odwzorować jak najdokładniej rzeczywiste stanowisko. Scena składa się z gotowego modelu robota Franka Panda oraz stołu i trzech kostek. 
+
+Wytrenowana polityka do poprawnego działania musi otrzymywać takie same dane jak podczas treningu. Wektor obserwacji musi składać się również z 78 liczb oraz musi zostać zachowana ich kolejność. Takie same akcje oraz krok równy 60~ms. Pozostać takie same musiały wymiary, masa oraz zakres losowania pozycji kostek. 
+
+W każdym kroku odczytywany jest stan robota i kostek, na podstawie których tworzony jest wektor obserwacji. Polityka wyznacza akcję, która jest przeliczana na zadane pozycje stawów oraz polecenie otwarcia lub zamknięcia chwytaka. 
+
 
 \begin{figure}[H] 
   \centering
@@ -10,16 +18,13 @@ W symulatorze odwzorowano rzeczywistą scenę tak samo jak w Isaacu i rzeczywist
   \label{fig:stanowisko_isaac}
 \end{figure}
 
-Należało też zadbać o taki sam ruch jak w Isaacu 60 ms 
-
-\subsection{Sposób sterowania robotem }
-
-Pierwszą zauważalną różnicą po odpaleniu pierwszy raz polityki, można zaobserwować znacznie inną poruszanie się robota? jakies takie zwariowane?????????????. Przyczyną różnicy było wykorzystanie robota w Isaacu bez kompencaji grawitacji, a w MuJoCo z. Po tym zostały wprowadzone zmiany do trengu w Isaacu. Zostaly ustawione wzmocnienia PD zgodznie z panda\_py oraz stiffness, dodano losowanie zakresów wzmocnien PD mnożone przez 0.75-2.0. Dodatkowo wprowadzono zmiany w sposobie sterowania ramieniem. Początkowo sterowanie odbywało sie w sposób bezwględny tzn. polityka mówiła do jakiej pozycji ma dojechać ramię. Polityka dawała bardzo dalekie pozycję, co powodowało w MuJoCo szarpanie ramieniem. Dlatego też zdecydowano sie na sterowanie przyrostowe. 
 
 
-Początkowo robot był sterowany w sposób bezwględny, czyli polityka dostała docelową pozycję względem bazy. Ustawienia szywności oraz regulatorów PD, były bez zmian zgodnie z modelem w Isaacu, oraz ramię miało wyłączone komensowanie grawitacji. 
+\section{Sposób sterowania robotem}
 
-Podczas pierwszego uruchomienie polityki w MuJoCo zaobserowowano, że robot porusza się znacznie inaczej niż w Isaac Sim. Ramię robota wykonywało szybkie i chaotyczne ruchy strącając kostki ze stołu oraz uderzając w niego. Problematyczne okazało się wyłączona kompesacja grawitacji w Isaacu oraz inne ustawienia regulatora PD ora z sztywności stawów robota. Następnie zmieniono sposób sterowania robota na przyrstowy. Sterowanie bezwględne powodowało, że polityka dostawala dalekie pozycje, co powodowało, że robot musiał sie rozpędzć i jego mocne szarpanie. Dodatkowo zmniejszono limit prędkości z maksymanie 1,5 rad/s na 0,8 rad/s. Wzmocenia regulatora PD ustawiono zgodnie z bilbioteką \texttt{panda\_py}, wykorzystywaną do sterowania rzeczywistym robotem. Dodatkowo dodano ich losowanie przez mnożnik 0,75-2,0, tak aby polityka lepiej radziłą sobie z różnymi ustwieniami wzmocnien oraz sztywnosci. Po tych zmianach ramię poruszało się tak samo w MuJoCo jak w Isaacu Sim. 
+Podczas pierwszego uruchomienie polityki w MuJoCo zaobserowowano, że robot porusza się znacznie inaczej niż w Isaac Sim. Ramię robota wykonywało szybkie i chaotyczne ruchy strącając kostki ze stołu oraz uderzając w niego.
+
+Przyczyną były różne ustawienia robota. W Isaacu wartośtego zachowania była się wyłączona kompesacja grawitacji w Isaacu oraz inne ustawienia regulatora PD ora z sztywności stawów robota. Następnie zmieniono sposób sterowania robota na przyrstowy. Sterowanie bezwględne powodowało, że polityka dostawala dalekie pozycje, co powodowało, że robot musiał sie rozpędzć i jego mocne szarpanie. Dodatkowo zmniejszono limit prędkości z maksymanie 1,5 rad/s na 0,8 rad/s. Wzmocenia regulatora PD ustawiono zgodnie z bilbioteką \texttt{panda\_py}, wykorzystywaną do sterowania rzeczywistym robotem. Dodatkowo dodano ich losowanie przez mnożnik 0,75-2,0, tak aby polityka lepiej radziłą sobie z różnymi ustwieniami wzmocnien oraz sztywnosci. Po tych zmianach ramię poruszało się tak samo w MuJoCo jak w Isaacu Sim. 
 
 \subsubsection{Różnice w silniach fizycznych}
 Oglądając wyternowane polityki w Isaacu można było zaobserwować, że robot pomimo krzych chwytów łapię kostkę. Po testach w MuJoCo, robot łapał kostkę jakby to było mydło. W ogóle tego nie potrafił. Kostka w Isaacu wkręcała się i chwytak łapał ją nawet  pod katem 35 stopni, co w mujoco było niewykonalne dla robota. Oglądajac polityke w mujoco mozna bylo zaobserwowac, ze chwytanie wyternowane na silniku Nvidii Physx jest znacznie prostsze przez co robot robi to niedbale. W Isaacu jest to wystraczajace i skutecznosc chwytania bylo na poziomie 100\%. ale w mujococ juz nie. Z tego powodu dodano 3 doatkowoe nagrody pomocnicze. Po ich dodaniu robot znacznie lepiej zaczal chwytac kostke. 

@@ -1,12 +1,12 @@
-\chapter{Środowisko trenigowe w Isaac Lab i Isaac Sim}
+\chapter{Środowisko treningowe w Isaac Lab i Isaac Sim}
 
 
-Poniższy rodział opisuje wykorzystane narzędzia oraz środowisko, które pozwoliły na wytrenowanie własnych polityk. Zadaniem robota Franka Panda jest ułożenie trzech kostek na sobie, tak żeby powstała wieża. Kostki oznaczone są trzema kolorami: niebieskim, czerwonym oraz zielonym. Niebieska kostka jest wykorzystywana jako baza wieży i robot jej nie chwyta. Kostka czerwona jest układana zawsze na kostce niebieskiej, a kostka zielona na samym końcu. Do realizacji zadania wytrenowano i wykorzystano dwie polityki. Polityka pierwsza odpoiada za przenoszenie kostki czerwonej, natomiast polityka druga kostki zielonej. 
+Poniższy rozdział opisuje wykorzystane narzędzia oraz budowę i strukturę środowiska, które pozwoliły na wytrenowanie własnych polityk. Zadaniem robota Franka Panda jest ułożenie trzech kostek na sobie, tak żeby powstała wieża. Kostki oznaczone są trzema kolorami: niebieskim, czerwonym oraz zielonym. Niebieska kostka jest wykorzystywana jako baza wieży i robot jej nie chwyta. Kostka czerwona jest układana zawsze na kostce niebieskiej, a kostka zielona na samym końcu. Do realizacji zadania wytrenowano i wykorzystano dwie polityki. Polityka pierwsza odpoiada za przenoszenie kostki czerwonej, natomiast polityka druga kostki zielonej. 
 
 
 \section{Wykorzystane narzędzia}
 
-Do wytenowania polityk wykorzystano otwartoźródłowy framework Isaac Lab, napisany w języku programowania Python. Został stworzony do uczenia i trenowania robotów, między innymi z wykorzystaniem uczenia ze wzocnieniem czy uczenia poprzez demostrancję (ang. \textit{imitation learning}). Fundementy stworzonego środowiska oparto na dwoch przykładowych zadaniach z Isaac Lab. Zadania Lift, gdzie robot uczy się przenosi kostkę do losowego punktu w przestrzeni z wykorzystaniem uczenia ze wzmocneniem, oraz Stack, w którym środowisko jest przygotowane do układania wieży z kostek z wykorzystaniem uczenia poprzez demostrancję. Kod wykorzystano na podstawie licencji BSD-3-Clause. 
+Do wytenowania polityk wykorzystano otwartoźródłowy framework Isaac Lab, napisany w języku programowania Python. Został stworzony do uczenia i trenowania robotów, między innymi z wykorzystaniem uczenia ze wzocnieniem czy uczenia poprzez demostrancję (ang.\textit{imitation learning}). Fundementy stworzonego środowiska oparto na dwoch przykładowych zadaniach z Isaac Lab. Zadania Lift, gdzie robot uczy się przenosi kostkę do losowego punktu w przestrzeni z wykorzystaniem uczenia ze wzmocneniem, oraz Stack, w którym środowisko jest przygotowane do układania wieży z kostek z wykorzystaniem uczenia poprzez demostrancję. Kod wykorzystano na podstawie licencji BSD-3-Clause. 
 
 
 Isaac Lab działa z wykorzystaniem symulatora fizyki Isaac Sim z silnikiem fizyki PhysX. Silnik ma za zadanie w jak najlepszym stopniu odwzorować rzeczywistą fizykę. 
@@ -463,3 +463,206 @@ Nagroda jest przyznawana po spełneniu dwóch warunków. Gdy TCP znajduje się b
     \caption{Wartość nagrody za ustawienie chwytaka nad kostką}
 \end{figure}
 
+\subsubsection{Nagroda za obrót chwytaka}
+Kolejna nagroda pomocnicza (\texttt{grasp\_yaw\_align}) odpowiada za ustawienie palców chwytaka równolegle do ścianek kostki oraz skierowanie go pionowo w dół. 
+
+\begin{equation}
+    f_{\text{obr}} = c \cdot \cos^2\!\left(2\,\Delta\psi\right) \cdot \cos^4\theta
+\end{equation}
+
+\noindent gdzie:
+\begin{itemize}
+    \item $c \in \{0,1\}$ -- zmienna przyjmująca wartość 1, gdy spełnione są wszystkie warunki przyznania nagrody, w przeciwnym razie 0,
+    \item $Delta\psi$ -- róznica kątów obrotu chwytaka i kostki wokół osi pionowej,
+    \item $\theta$ -- kąt odchylenia osi chwytaka od pionu.
+\end{itemize}
+
+Aby nagroda została przyznana TCP musi znajdować się bliżej niż 5 cenymetrów od środka kostki w płaszczyźnie XY oraz TCP musi znajdować się bliżej niż 10~cm nad środkiem kostki oraz kostka musi leżeć na stole. Kostka wygląda tak samo co $90^\circ$, dlatego we wzorze znajduje się podwojony kąt. Nagroda przyjmuje wartość największą dla $Delta\psi$ równego $0^\circ$ lub $90^\circ$, a dla $45^\circ$, czyli najmniej korzystnego ustawienia palców chwytaka względem ścianek kostki, wynosi zero. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{pdf/yaw_schemat.pdf}
+    \caption{Różnica kątów obrotu chwytaka i koski $Delta\psi$}
+\end{figure}
+
+\subsubsection{Zamykanie chwytaka na odpowiedniej wysokości}
+Podczas testów, zauważono, że polityka nauczyła chwytać kostkę  płytko i szybko, aby najszybciej ją przenieść i zacząć zbierać głowną nagrodę. Doprowadzało to do wyślizgiwania się kostki z chwytaka z powodu zbyt płytkiego chwytu. Aby temu zapobiec dodano nagrodę pomocniczą (\texttt{grasp\_height}), która nagrada zamykanie chwytaka blisko środka kostki. 
+
+\begin{equation}
+    f_{\text{chw}} = c \cdot \exp\!\left(-\frac{d^2}{\sigma^2}\right)
+\end{equation}
+
+gdzie:
+\begin{itemize}
+    \item $c \in \{0,1\}$ -- zmienna przyjmująca wartość 1, gdy agent zamyka palce chwytaka i kostka leży na stole, w innym przypadku równe 0,
+    \item $d$ -- odległość TCP od środka kostki,
+    \item $\sigma = 0{,}02$~m -- parametr określający czułość funkcji.
+\end{itemize}
+
+Nagroda przyjmuje wartość największą, gdy w chwili zamykania TCP znajduje się w środku kostki. 
+
+\subsubsection{Ocena odłożenia kostki}
+Główna nagroda nagradza sam efekt końcowy, czyli ułożoną wieże z dwóch lub trzech klocków, a nie sposób odłożenia kostek. Jest ona przyznawana do końca epizodu, co prowadzi do tego, że polityka stara się odłożyć kostkę jak najszybciej, tracąc na dokładności. Prowadziło to do zrzucania kostek z zbyt dużej wysokości lub w trakcie ruchu ramienia robota. Z tego powodu dodano nagrodę (\texttt{place\_height}), która ocenia moment odłożenia kostki. 
+
+\begin{equation}
+  f_{\text{odl}} = c \cdot 10 \cdot (2h - 1)
+  \label{eq:odlozenie}
+\end{equation}
+\begin{equation}
+  h = \exp\!\left(-\frac{e_z^2}{\sigma_z^2}\right) \cdot \exp\!\left(-\frac{d_{xy}^2}{\sigma_{xy}^2}\right) \cdot \exp\!\left(-\frac{v^2}{\sigma_v^2}\right)
+  \label{eq:odlozenie_h}
+\end{equation}
+
+\noindent gdzie:
+\begin{itemize}
+  \item $c \in \{0, 1\}$ -- zmienna przyjmująca wartość 1 tylko w chwili puszczenia kostki, a 0 w przeciwnym razie,
+  \item $h$ -- ocena jakości odłożenia w zakresie od 0 do 1,
+  \item $e_z$ -- różnica między wysokością kostki a wysokością docelową, $\sigma_z = 0{,}01$~m,
+  \item $d_{xy}$ -- przesunięcie środków kostek w płaszczyźnie XY, $\sigma_{xy} = 0{,}02$~m,
+  \item $v$ -- prędkość chwytaka, $\sigma_v = 0{,}15$~m/s.
+\end{itemize}
+
+
+Moment puszczenia przyjęto, gdy rozstaw chwytaka jest większy niż 5,4~cm. Kostka musi być uniesiona oraz znajdować się w chwytaku w pobliżu wieży. Jest to jedyna nagroda, która przyznaje nagrodę jednorazowo, a nie w każdym kroku. Współczynnik h bierze pod uwagę trzy elementy. Wysokość puszczenia kostki nad punktem docelowym, przesunięcie w płaszczyźnie XY oraz prędkośc poruszania się chwytaka. Wszystkie czynniki są mnożone razy siebie, co powoduje żeby dostać wysoką nagrodę kostka musi zostać puszczona nisko nad punktem docelowym, z małym przesunięciem XY oraz z wolno poruszającym się ramieniem. Nagroda jest włączana w trakcie treningu, po odkryciu przez politykę układania wieży. 
+
+\subsection{Kary}
+
+\subsubsection{Kara za zjeżdżanie obok środka kostki}
+Kara celuje w przypadek gdy chwytak podczas zjeżdzania do kostki uderza w górną ściankę, przesuwając kostkę lub dociskając ją do stołu. Z tego powodu dodano karę (\texttt{descend\_off\_center}), która ma ograniczyć takie zdarzenie. %%która przyjmuje wartość 1, gdy TCP jest niżej niż 3,5~cm nad środkiem leżącej kostki, a jednocześnie dalej niż 1~cm od jej środka w płaszczyźnie XY. W pozostałych przypadkach wynosi 0. Polityka uczy się dzięki temu najpierw ustawić chwytak nad kostką, a dopiero potem go opuścić.%
+
+\subsubsection{Kara za ruch kostek}
+Podczas testów polityki zaobserwowano, że chwytak co jakiś czas trąca niebieską kostkę podczas podjeżdzania po kostkę czerwoną lub podczas odkładania. Powoduje to, że robot w momencie odkladania kostki może kostkę niebieksą przesunąc i utrudnić samemu sobie wykonania zadania.W symulacji nie jest to duży problem, ponieważ pozycja kostki jest zawsze znana. W rzeczywistości kamera może stracić kostkę z pola widzenia i nie zarejestrować jej przesunięcia. Dlatego dodano karę (\texttt{cube\_1\_moving}) proporcjonalną do prędkości kostki.  
+
+Karę również dodano do drugiej polityki, jedak działa również na kostkę czerowną. Ma to za zadanie ograniczyć trącanie kostki czerwonej podczas sięgania chwytakiem do kostki zielonej oraz podczas jej odkladania. 
+
+\subsubsection{Kara za wykonywane akcje}
+Robot w symulacji wykonywał dużo gwałtownych ruchów. Dlatego też w celu poprawy płynności pracy robota dodano dwie kary:
+
+\begin{equation}
+  f_{\text{zm}} = \sum_{i=1}^{8} \left(a_{t,i} - a_{t-1,i}\right)^2, \qquad
+  f_{\text{akc}} = \sum_{i=1}^{8} a_{t,i}^2
+  \label{eq:kary_akcji}
+\end{equation}
+
+\noindent gdzie $a_{t,i}$ -- $i$-ta składowa akcji w kroku $t$ (7 przegubów ramienia i chwytak).
+
+Pierwsza kara (\texttt{action\_rate}) pochodzi z biblioteki Isaac Lab i jest sumą różnic kwadratów między obecną a poprzednią akcją. Ma za zadanie ograniczyć szarpanie, które dzieje się na skutek nagłych zmian kierunku ruchu lub prędkości. Druga kara (\texttt{arm\_action\_l2}) zależy od wielkości akcji. % Akcja określa względną zmianę kąta w przegubie, więc duża wartość oznacza szybki ruch, a kara zachęca do mniejszych i spokojniejszych kroków.
+%
+
+\subsection{Kara za przewrócenie wieży}
+Głównym zadaniem jest ustawinie wieży z klocków, tak więc robot nigdy nie powinien doprowadzić do jej zburzenia. Dlatego też dodano karę za przewrócenie już ustawionej wiezy. Za zbudowaną wieżę uznano gdy przez 10 kolejnych kroków kostki stoją na sobie oraz palce chwytaka są otwarte. Oprócz terminacji, która działa na zburzenie wieży dodatkowo dodano taką samą karę, tak aby agent dostał silny sygnał o wystąpieniu niepożądanego zachowania. Funkcja została napisana na bazie funkcji is\_terminated\_term z Isaac Lab.
+
+\section{Curriculum}
+
+Curriculum polega na stopniowym zwiększaniu trudności zadania podczas trwania treningu. W obydwu politykach odbywa się to przez zmianę wag funkcji kar i nagród. Początkowo trening rusza bez włączonych kar lub z małą wartością początkową. Podczas poprzednich treningach i włączonych pełnych kar od poczatku agentowi opłacało się zostać w miejscu, ponieważ nie nauczył się jeszcze za co zdobywa nagrody. Dlatego też kary są włączane z opóźnieniem, tak aby robot rozumiał na czym polega zadanie i jak otrzymać nagrody. Do modyfkiacji wykorzystano funkcje z Isaac Lab modify\_reward\_weight, które jako argumenty otrzymuje wartośc nowej wagi oraz ilość kroków po, której ma nastąpić zmiana. Kary, które odpowiadają za płynnośc ruchu są włączane wcześniej po około 400 iteracjach. Kary za poprawność oraz do oceny odkładania są włączane w zależności od polityki w zakresie od 1100 do 1500 w pierszej lub od 1500 do 2000 iteracjach w przypadku drugiej. 
+
+\begin{table}[H]
+  \centering
+  \caption{Zmiany wag składników nagrody w trakcie treningu (curriculum)}
+  \label{tab:curriculum}
+  \begin{tabular}{l r r c c}
+    \hline
+    Składnik & Waga początkowa & Waga po zmianie & Iteracja P1 & Iteracja P2 \\
+    \hline
+    \texttt{action\_rate} & $-0{,}0001$ & $-0{,}009$  & 417  & 417  \\
+    \texttt{arm\_action\_l2} & $0$  & $-0{,}0045$ & 417  & 417  \\
+    \texttt{tower\_destroyed} & $0$ & $-300$      & --   & 625  \\
+    \texttt{descend\_off\_center}  & $0$ & $-10$       & 1100 & 1500 \\
+    \texttt{place\_height} & $0$ & $30$ & 1250 & 1700 \\
+    \texttt{cube\_1\_moving} & $0$ & $-50$ & 1500 & 2000 \\
+    \texttt{cube\_2\_moving} & $0$ & $-50$ & --   & 2000 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+
+\subsection{Algorytm PPO oraz struktura sieci neuronowej}
+Isaac Lab umożliwia korzystanie z czterech bibliotek uczenia ze wzmocnieniem do wyboru, RSL-RL, skrl, RL-Games, Stable-Baselines3. W pracy wykorzystano RSL-RL, ponieważ jest to biblioteka przygotowana do treningu na wielu równoległych środowiskach. Do treningu wykorzystano algorytm PPO, który jest powrzechnie stosowany w uczeniu robotów w symulacji. 
+
+\subsubsection{Struktura sieci}
+Strukturę sieci oraz wartości hiperparametrów wykorzystano z przyładu Lift z biblioteki Isaac Lab. Składa się z dwóch sieci aktora oraz krytyka. Każda z nich ma trzy warstwy ukryte, składające się kolejno z 256, 128 i 64 neuronów z funkcją aktywacji ELU. Wartwa wyjściowa nie ma funkcji aktywacji. Obydwie sieci na wejściu otrzymują wektor 78 obserwacji.
+
+Aktor to sieć, która odpowiada za poruszanie się robotem. Dlatego na jej wyjściu jest 8 wartości ???????????? średnich??????????????? 7 dla przegubów oraz jedna dla chwytaka. % ????????????????? Podczas treningu akcje są losowane z rozkładu normalnego o tych średnich, dzięki czemu polityka sprawdza różne zachowania. Podczas testów i na rzeczywistym robocie wykorzystuje się same wartości średnie. ????????????????????????? % 
+
+Krytyk natomiast ma tylko jedno wyjście, którą jest suma przewidywanych przyszłych nagród. Służy ona do oceny ruchów wykonanych przez sieć aktora, czy sieć dokonała optymalnych akcji czy gorsze od oczekiwanych. Krytyk działa tylko i wyłącznie podczas treningu. 
+
+
+\subsubsection{Przebieg treningu}
+Na jedną iterację przypada wykonanie 24 kroków, na każdym z 4096 równoległych środowisk. Daje to łącznie 98\,304 próbki. Trening przeprowadzono na karcie graficznej RTX 4070. Trening obydwu polityk zajmował około dwóch godzin. Ponieważ każde środowisko działa niezależnie, rozjeżdza sie co sie dzieje na stanowsikach. Każdy epizod to około 100 skonczonych cos tam nie wiem jak to opisac co i jak ale to wazne 
+
+
+\begin{table}[H]
+  \centering
+  \caption{Parametry algorytmu PPO}
+  \label{tab:ppo}
+  \begin{tabular}{l c}
+    \hline
+    Parametr & Wartość \\
+    \hline
+    Liczba środowisk & 4096 \\
+    Liczba kroków na iterację & 24 \\
+    Liczba epok na iterację & 5 \\
+    Liczba podzbiorów danych (mini-batch) & 4 \\
+    Początkowy współczynnik uczenia & $10^{-4}$ (zmienny) \\
+    Docelowa zmiana polityki (KL) & 0,01 \\
+    Współczynnik dyskontowania $\gamma$ & 0,98 \\
+    Parametr GAE $\lambda$ & 0,95 \\
+    Zakres ograniczenia zmian (clip) & 0,2 \\
+    Współczynnik entropii & 0,006 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+
+Tensorboard to narzędzie, które rysuje na bieżąco wykresy dla poszczególnych elementów środowiska. Umożliwa śledzenie postępów treningu oraz kontrolowaniu jego procesu. Wybrano kilka z nich do omównienia. 
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{pdf/wykres_nagroda.pdf}
+  \caption{Średnia nagroda epizodu w trakcie treningu polityk 1 i 2 (linia blada -- wartości z kolejnych iteracji, wyraźna -- po wygładzeniu)}
+  \label{fig:wykres_nagroda}
+\end{figure}
+
+ Powyższy wykres przedstawia średnią sumę nagród w epizodie. Początkowo wartośc nagrody wolno rośnie, agent dopiero odkrywa zadanie. Widać minimalny wzrost nagordy dla obu polityk przy około 100 iteracji. Jest to moment odkrycia podnoszenia. Następnie następuje okres stagnacji aż do odkrycia ułożenia wieży. Dla polityki pierwszej dzieje się to przy około 400 iteracji, wykres gwałtownie rośnie, a dla polityki drugiej jest to około 850 iteracji treningu. Następnie wykresy zaczynają się powoli wypłaszczać. Opóźnienie polityki drugiej względem pierwszej wynika z trudniejszego zadania. Robot musi uważać na ustwioną już wieże oraz dodatkowo odkładanie kostki zielonej jest trudniejsze. Również wartośc nagrody dla polityki drugiej jest niższa w porównianiu do pierwszej. Szum, który można zaobserwować na obydwu wykresach wynika z losowego położenia kostek i losowania akcji podczas treningu.
+
+
+ \begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{pdf/wykres_terminacje.pdf}
+  \caption{Udział epizodów zakończonych przez time\_out oraz przez główną przyczynę porażki}
+  \label{fig:wykres_terminacje}
+\end{figure}
+
+
+Powyższy wykres przedstawia zależność zakończenia epizodów poprzez upłynięcie czasu do końca, a iteracjami treningu. Dla wykresu dla polityki pierwszej można zaobserwować, że początkowo bardzo drastycznie rośnie w góre wykres do około 95\%. Pozostałe 5\% odpowiada za strącanie klokców ze stołu. Następnie można zaobserwować, moment kiedy robot uczy się układania wieży i wpływ terminacji tower\_destroyed, która aktywuje się gdy robot niszczy wieżę po jej ułożeniu. Oraz stopniową naukę i spadnięcie terminacji do zera. Time out wykorzystywano również jako weryficję postępu treningu wraz z wzrastającą skumlowaną nagrodą. Na wykresie drugim można zaobserwować znacznie mniejszy Udział zakończenia epizodów poprez time out. Wynika to z znacznie trudniejszego zadania. Główną przyczyną tego zjawiska jest strącanie czerwonej kostki z kostki niebieskiej. Początkwo można zaobserwować wzrost udząłu time out do około 70\%. Terminacja tower\_knocked w polityce drugiej odpowiada w marginalnym zakresie za pozostałe terminacje. Dodatkowo można zaobserwować niedokładność polityki. Nie udaje się uzyskać 100\% skuteczności w nie niszczeniu początkowej wiezy. To zjawisko występuje w około 15\% epizodów.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{pdf/wykres_place_height.pdf}
+  \caption{Składnik place\_height polityki 1 -- wprowadzenie wagi przez curriculum w iteracji 1250}
+  \label{fig:wykres_place_height}
+\end{figure}
+
+Wyres przedstawia średnią wartosc nagrody place\_height względem iteracji treningu. Wartość jest obliczana jako średnia warotśc nagród z epidodów zakończonych w danej iteracji. Warotśc ujeman nie ozancza, że nagroda nie przyjuje też wartości dodatnich, natomiast . Początkowo nagroda jest równa 0. Wyniaka to z początkowej wagi równej 0. Dopiero po przekrocznieu 1250 iteracji waga zmienia wartośc na 30 i funkcja zaczyna działać. Widać jak agent uczy się poprawnego odkładanai klocka i wartość rośnie do końca treningu. 
+
+\subsubsection{Wyniki uzyskane w Isaac Sim}
+Podczas treningu dokonywano zapisu co 50 iteracji, dlatego też podczas każdego z treningu otrzymano wiele modeli. Poniżej przestawiono wyniki dwóch znich wybranych do testów na rzeczywistym robocie. 
+
+Testy wykonano na 2000 próbnych scenach z szumem obserwacji oraz bez niego. Obydwie polityki równie dobrze radzą sobie z dodatkowym szumem. Za sukces uznano każdy epizod w którym udalo się ustawić wieże oraz ramię robota ustawione w pobliży pozycji domowej. Główną przyczyną porażek drugiej polityki było trącanie wieży początkowej około 10\%.
+
+
+\begin{table}[H]
+  \centering
+  \caption{Skuteczność polityk w środowisku treningowym Isaac Sim (2000 epizodów)}
+  \label{tab:wyniki_isaac}
+  \begin{tabular}{l c c}
+    \hline
+    Polityka & Bez szumu obserwacji & Z szumem obserwacji \\
+    \hline
+    Polityka 1 (model 3300) & 1960/2000 (98,0\%) & 1962/2000 (98,1\%) \\
+    Polityka 2 (model 2700) & 1768/2000 (88,4\%) & 1778/2000 (88,9\%) \\
+    \hline
+  \end{tabular}
+\end{table}
+ 
+Analizując otrzymane wyniki, można zauważyć, że dodany szum nie wypływał na pogorszenie wyników. Oznacza to, że wytrenowane polityki są na niego odporne i równie dobrze sobie z nim radzą. 
