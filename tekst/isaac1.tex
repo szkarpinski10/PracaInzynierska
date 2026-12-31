@@ -1,23 +1,23 @@
 \chapter{Środowisko treningowe w Isaac Lab i Isaac Sim}
 
 
-Poniższy rozdział opisuje wykorzystane narzędzia oraz budowę i strukturę środowiska, które pozwoliły na wytrenowanie własnych polityk. Zadaniem robota Franka Panda jest ułożenie trzech kostek na sobie, tak żeby powstała wieża. Kostki oznaczone są trzema kolorami: niebieskim, czerwonym oraz zielonym. Niebieska kostka jest wykorzystywana jako baza wieży i robot jej nie chwyta. Kostka czerwona jest układana zawsze na kostce niebieskiej, a kostka zielona na samym końcu. Do realizacji zadania wytrenowano i wykorzystano dwie polityki. Polityka pierwsza odpoiada za przenoszenie kostki czerwonej, natomiast polityka druga kostki zielonej. 
+Poniższy rozdział opisuje wykorzystane narzędzia, budowę i strukturę środowiska, które pozwoliły na wytrenowanie własnych polityk. Zadaniem robota Franka Panda jest ułożenie trzech kostek na sobie, tak żeby powstała wieża. Kostki oznaczone są trzema kolorami: niebieskim, czerwonym oraz zielonym. Niebieska kostka jest wykorzystywana jako baza wieży i robot jej nie chwyta. Kostka czerwona jest układana zawsze na kostce niebieskiej, a kostka zielona na kostce czerwonej. Do realizacji zadania wytrenowano i wykorzystano dwie polityki. Polityka pierwsza odpowiada za przenoszenie kostki czerwonej, natomiast polityka druga kostki zielonej. 
 
 
 \section{Wykorzystane narzędzia}
 
-Do wytenowania polityk wykorzystano otwartoźródłowy framework Isaac Lab, napisany w języku programowania Python. Został stworzony do uczenia i trenowania robotów, między innymi z wykorzystaniem uczenia ze wzocnieniem czy uczenia poprzez demostrancję (ang.\textit{imitation learning}). Fundementy stworzonego środowiska oparto na dwoch przykładowych zadaniach z Isaac Lab. Zadania Lift, gdzie robot uczy się przenosi kostkę do losowego punktu w przestrzeni z wykorzystaniem uczenia ze wzmocneniem, oraz Stack, w którym środowisko jest przygotowane do układania wieży z kostek z wykorzystaniem uczenia poprzez demostrancję. Kod wykorzystano na podstawie licencji BSD-3-Clause. 
+Do wytrenowania polityk wykorzystano otwartoźródłowy framework Isaac Lab, napisany w języku programowania Python. Został stworzony do uczenia robotów, między innymi z wykorzystaniem uczenia ze wzmocnieniem czy uczenia poprzez imitację. Fundamenty stworzonego środowiska oparto na dwóch przykładowych zadaniach z Isaac Lab. Pierwszym jest zadanie Lift, w którym robot uczy się przenosić kostkę do losowego punktu w przestrzeni z wykorzystaniem uczenia ze wzmocnieniem. Drugim natomiast jest Stack, w którym środowisko jest przygotowane do układania wieży z kostek z wykorzystaniem uczenia poprzez imitację. Kod wykorzystano na podstawie licencji BSD-3-Clause. 
 
 
-Isaac Lab działa z wykorzystaniem symulatora fizyki Isaac Sim z silnikiem fizyki PhysX. Silnik ma za zadanie w jak najlepszym stopniu odwzorować rzeczywistą fizykę. 
+Isaac Lab działa z wykorzystaniem różnych silników fizyki, PhysX czy Newton. W pracy wykorzystano symulator Isaac Sim z silnikiem fizyki PhysX. 
 
-Isaac Lab oferuje do wyboru kilka biblotek RL między innymi RSL-RL,skrl, RL-Games, Stable-Baselines3. W projekcie wykorzystano bibliotekę  RSL-RL, ponieważ została wykorzystana w przykładzie Lift oraz została stworzona do uczenia robotów na tysiącach równoległych środowiskach na karcie graficznej. Z biblioteki wykorzystano algorytm PPO.
+Isaac Lab oferuje do wyboru kilka bibliotek RL między innymi RSL-RL, skrl, RL-Games, Stable-Baselines3. W projekcie wykorzystano bibliotekę  RSL-RL, ponieważ została wykorzystana w przykładzie Lift oraz została stworzona do uczenia robotów na tysiącach równoległych środowisk na karcie graficznej. Z biblioteki wykorzystano algorytm PPO. 
 
-Wykorzytano Isaac Lab w wersji 3.0.0, Isaac Sim w 6.1.0 oraz RSL-RL w wersji 5.5.1.
+Wykorzystano Isaac Lab w wersji 3.0.0, Isaac Sim w wersji 6.1.0 oraz RSL-RL w wersji 5.5.1.
 
 
 \section{Podejście Direct oraz Manager-Based}
-Isaac Lab oferuje dwa podejścia przy tworzeniu własnych projektów Direct oraz Manager-Based. Direct charakteryzuje się występowaniem wszystkich metod w jednej klasie środowiska. Daje większą kontrolę programistom nad kodem oraz pozwala na tworzenie środowisk z wieloma agentami. Natomiast Manager-Based składa sie z poszczególnych modułów sceny, akcji, obserwacji, zdarzeń (ang. \textit{Events}), nagród, terminacji oraz curriculum. Pozwala to na proste wprowadzanie modyfiakcji bez potrzeby zmiany pozostałego kodu. Dodatkowo przykłady Lift oraz Stack zostały oparte na Manager-Based. Dlatego też w pracy wykorzystano to podejście. Dalsze podrodziały opisują każdy z tych elementów.
+Isaac Lab oferuje dwa podejścia przy tworzeniu własnych projektów: Direct oraz Manager-Based. Direct charakteryzuje się występowaniem wszystkich metod w jednej klasie środowiska. Daje większą kontrolę programistom nad kodem oraz pozwala na tworzenie środowisk z wieloma agentami. Natomiast Manager-Based składa sie z poszczególnych modułów sceny, akcji, obserwacji, zdarzeń, nagród, terminacji oraz curriculum. Za każdy z modułów, oprócz sceny, odpowiada osobny manager. Pozwala to na proste wprowadzanie modyfikacji bez potrzeby zmiany pozostałego kodu. Dodatkowo przykłady Lift oraz Stack zostały oparte na Manager-Based. Dlatego też w pracy wykorzystano to podejście. Dalsze podrozdziały opisują każdy z tych elementów. Strukturę projektu przedstawiono na rysunku~\ref{rys:managery_schemat}.
 
 \begin{figure}[htbp]
     \centering
@@ -28,7 +28,7 @@ Isaac Lab oferuje dwa podejścia przy tworzeniu własnych projektów Direct oraz
 
 
 \section{Opis zadania i podział na polityki}
-Zadanie rozpoczyna się od trzech kostek losowo rozłożonych na stole przed robotem. Zadaniem robota jest ułożenie wieży z tych kostek w kolejności niebieska, czerwona i zielona, liczone od podstawy. Niebieska kostka służy jako podstawa wieży i robot nie wchodzi z nią w interakcję. Zadanie zostało podzielone na dwie polityki, pierwsza odpowiada za przeniesienie kostki czerwonej na kostkę niebieską, a druga za przeniesienie kostki zielonej. Pomiędzy etapami robot ustawia się w pozycji domowej (HOME). 
+Zadanie rozpoczyna się od trzech kostek losowo rozłożonych na stole przed robotem. Zadaniem robota jest ułożenie wieży z tych kostek w kolejności niebieska, czerwona i zielona, liczone od podstawy. Niebieska kostka służy jako podstawa wieży i robot jej nie chwyta. Zadanie zostało podzielone na dwa etapy, z których każdy jest realizowany przez oddzielną politykę. Pierwsza odpowiada za przeniesienie kostki czerwonej na kostkę niebieską, a druga za przeniesienie kostki zielonej na czerwoną. Pomiędzy etapami robot ustawia się w pozycji domowej (HOME). Kolejność etapów przedstawiono na rysunku~\ref{rys:sekwencja}.
 
 \begin{figure}[htbp]
     \centering
@@ -37,19 +37,25 @@ Zadanie rozpoczyna się od trzech kostek losowo rozłożonych na stole przed rob
     \label{rys:sekwencja}
 \end{figure}
 
-Zadanie zostało podzielone na dwa etapy z kilku powodów. Zadania składające się z wielu etapów, są trudne do zrealizowania przez uczenie ze wzmocnieniem, ponieważ ekspoloracja jest utrudniona, a nagroda za efekt końcowy pojawia się rzadko. Dlatego często stosowaną praktyką jest podział zadania na pomniejsze etapy wykonywane kolejno~\cite{lee2021adversarialskillchaininglonghorizon}.
+Zadanie zostało podzielone na dwa etapy z kilku powodów. Zadania składające się z wielu etapów są trudne do zrealizowania przy wykorzystaniu uczenia ze wzmocnieniem, ponieważ ekspoloracja jest utrudniona, a nagroda za efekt końcowy pojawia się rzadko. Dlatego często stosowaną praktyką jest podział zadania na pomniejsze etapy wykonywane kolejno~\cite{lee2021adversarialskillchaininglonghorizon}.
 
-Początkowe próby realizacja zadania przez jedną politykę powodowały komplikacje w kodzie, każdy z etapów musiał mieć warunek wykonania etapu poprzedniego oraz dodatkowe zabezpiecznia przed niepożądanymi zachowaniami.
+Początkowe próby realizacji zadania przez jedną politykę powodowały komplikacje w kodzie, ponieważ każdy z etapów musiał mieć warunek wykonania etapu poprzedniego oraz dodatkowe zabezpieczenia przed niepożądanymi zachowaniami.
 
-Oba z etapów są bardzo zbliżone do siebie. Głównymi różnicami między etapami jest inna wysokość odkładnia kostki oraz możliwość strącenia kostki czerwonej z niebieskiej w polityce drugiej. Dzięki temu polityka druga korzysta z konfiguracji pierwszej z niewielkimi zmianami opisanymi ....
+Oba z etapów są bardzo zbliżone do siebie. Głównymi różnicami między etapami są inna wysokość odkładnia kostki oraz możliwość strącenia kostki czerwonej z niebieskiej w polityce drugiej. Dzięki temu podobieństwu polityka druga korzysta z konfiguracji pierwszej z niewielkimi zmianami opisanymi w dalszych podrozdziałach.
 
-Przy łączeniu polityk należy zadbać, aby kolejny etap rozpoczynał się od momentu, w którym zakończył się etap poprzedni. Polityka pierwsza kończy się, gdy ułożona jest wieża z dwóch klocków, chwytak jest otwarty i nad kostką oraz ten stan trwa przez przynajmniej 1,5 sekundy. Potem osobny ruch, niezależy od polityki, przenosi ramię do pozycji domowej. Po czym następuje przełączenie na politykę drugą.
+Przy łączeniu polityk należy zadbać, aby kolejny etap rozpoczynał się od stanu, w którym zakończył się etap poprzedni. Stąd też wykorzystanie pozycji domowej.
 
-Dodatkowym atutem podzielienia zadania na dwa etapy jest skrócenie czasu treningu. Przy wykorzystaniu karty graficznej RTX 4070 i 4096 równolegle działąjących środowisk uczących, czas treningu wynosił około dwóch godzin. Jedna polityka wymagałaby również nie tylko większej ilości iteracji, ale również wydłużeniu czasu każdego z epizodów, tak, żeby wystarczyło czasu na wykonanie obydwu etapów oraz eksplorację, co znacząco wydłużyłoby czas treningu.
+Dodatkowym atutem podzielienia zadania na dwa etapy jest możliwość osobnego trenowania i poprawiania każdego z etapów. Przy wykorzystaniu karty graficznej RTX 4070 i 4096 równolegle działających środowisk uczących, trening jednej polityki trwał około dwóch godzin. Jedna wspólna polityka wymagałaby nie tylko większej liczby iteracji, ale również wydłużenia czasu każdego z epizodów, aby wystarczyło czasu na wykonanie obydwu etapów oraz eksplorację, co wydłużyłoby czas treningu.
+
+
 
 
 \section{Stworzenie sceny treningowej}
-Utworzona scena ma jak najwienierniej odwzorować rzeczywiste stanowisko w pracowni. Scena składa się z trzech kostek o kolorach niebieskim, czerwonym i zielonym, manipulatora Franka Panda oraz stołu. Konfigurację sceny dopełnia dodanie podłogi oraz oświetlenia oraz czujniki położenia, które umożliwiają odczytanie pozycji określonych punktów w każdym kroku symulacji. Do zadania dodano trzy punkty kolejno na końcówkach palców chwytaka prezsunięte o 46 milimetrów oraz punkt TCP, pomiędzy palcami presunięty o 10,34 cenymetra od kołnieża chwytaka. W konfigracji sceny ustawiono również parametry początkowe kostki, wymiary 50x50x50 milimetrów, masę równą 50 gramów oraz tarcie oraz sposób jego liczenia przy kontacie z inną powierzchnią oraz sprężystość. Podczas treningu pozycja, masa oraz tarcie kostek będize losowane na każdym ze stanowisk dzięki managerowi zdarzeń. Przy kontakcie dwóch powierzchni, liczy się mniejszy współczynnik tarcia. 
+Utworzona scena ma jak najwienierniej odwzorować rzeczywiste stanowisko w pracowni. Porównanie obydwu stanowisk przedstawiono na rysunku~\ref{rys:stanowiska}. Scena składa się z trzech kostek o kolorach niebieskim, czerwonym i zielonym, manipulatora Franka Panda oraz stołu. Konfigurację sceny dopełnia podłoga, oświetlenie oraz czujniki położenia, które umożliwiają odczytanie pozycji określonych punktów w każdym kroku symulacji.
+
+Do zadania dodano trzy takie punkty. Dwa z nich znajdują się na końcówkach palców chwytaka przesunięte o 46 milimetrów. Trzecim jest punkt TCP, pomiędzy palcami presunięty o 10,34 cenymetra od kołnieża chwytaka. 
+
+W konfigracji sceny ustawiono również parametry początkowe kostek: wymiary 50x50x50 milimetrów, masę równą 50 gramów, tarcie, sposób jego liczenia przy kontacie z inną powierzchnią oraz sprężystość. Przy kontakcie dwóch powierzchni przyjmowany jest mniejszy współczynnik tarcia. Dzięki managerowi zdarzeń parametry te są losowane na każdym ze stanowisk. Masa i tarcie losowane są raz, na początku treningu, a pozycja kostek w każdym epizodzie. 
 
 \begin{figure}[htbp]
     \centering
@@ -68,12 +74,10 @@ Utworzona scena ma jak najwienierniej odwzorować rzeczywiste stanowisko w praco
     \end{subfigure}
     \caption{Porównianie stanowisk}
     \label{rys:stanowiska}
-
-    
 \end{figure}
 
 
-Robot rozpoczyna każdy epizod z pozycji domowej (HOME). Jest to pozycja służąca jako pozycja początkowa jaki i pomiędzy przełączaniem polityk. Pozycja przegubów w pozycji domowej są zgodne z poniższą tabelką. 
+Robot rozpoczyna każdy epizod z pozycji domowej (HOME). Służy zarówno jako  pozycja początkowa jaki i pośrednia pomiędzy przełączaniem polityk. Pozycja przegubów w pozycji domowej są zgodne z poniższą tabelką. 
 
 \begin{table}[H]
     \centering
@@ -82,11 +86,34 @@ Robot rozpoczyna każdy epizod z pozycji domowej (HOME). Jest to pozycja służ�
     \begin{tabular}{lccccccc}
     \hline
     \textbf{Przegub} & $q_1$ & $q_2$ & $q_3$ & $q_4$ & $q_5$ & $q_6$ & $q_7$ \\
-    \textbf(Kąt [rad]) & 0 & $-0{,}3$ & 0 & $-2{,}0$ & 0 & $1{,}7$ & $0{,}785$\\
+    \textbf{Kąt [rad]} & 0 & $-0{,}3$ & 0 & $-2{,}0$ & 0 & $1{,}7$ & $0{,}785$\\
     \hline
     \end{tabular}
 \end{table}
 
+Konfigurację sceny uzupełniają parametry symulacji oraz robota, przedstawione w tabeli~\ref{tab:parametry_symulacji}. Przeguby robota sterowane są za pomocą regulatora PD, którego wzmocnienia, czyli sztywność i tłumienie, ustawiono zgodnie z biblioteką \texttt{panda\_py}, wykorzystywaną do sterowania rzeczywistym robotem. 
+
+\begin{table}[H]
+    \centering
+    \caption{Parametry symulacji i sterowania robotem}
+    \label{tab:parametry_symulacji}
+    \begin{tabular}{ll}
+        \hline
+        \textbf{Parametr} & \textbf{Wartość} \\
+        \hline
+        Krok fizyki & 10 ms \\
+        Liczba kroków fizyki na krok polityki & 6 \\
+        Krok polityki & 60 ms \\
+        Czas epizodu & 60 s \\
+        Liczba środowisk & 4096 \\
+        Odstęp między środowiskami & 2,5 m \\
+        Sztywność stawów 1--7 & 600, 600, 600, 600, 250, 150, 50 \\
+        Tłumienie stawów 1--7 & 50, 50, 50, 20, 20, 20, 10 \\
+        Maksymalna prędkość stawów & 0,3 rad/s \\
+        Kompensacja grawitacji ramienia & włączona \\
+        \hline
+    \end{tabular}
+\end{table}
 
 \section{Elementy środowiska}
 \subsection{Akcje}
@@ -588,8 +615,14 @@ Krytyk natomiast ma tylko jedno wyjście, którą jest suma przewidywanych przys
 
 
 \subsubsection{Przebieg treningu}
-Na jedną iterację przypada wykonanie 24 kroków, na każdym z 4096 równoległych środowisk. Daje to łącznie 98\,304 próbki. Trening przeprowadzono na karcie graficznej RTX 4070. Trening obydwu polityk zajmował około dwóch godzin. Ponieważ każde środowisko działa niezależnie, rozjeżdza sie co sie dzieje na stanowsikach. Każdy epizod to około 100 skonczonych cos tam nie wiem jak to opisac co i jak ale to wazne 
+Na jedną iterację przypada wykonanie 24 kroków, na każdym z 4096 równoległych środowisk, przedstawnione na rysunku~\ref{fig:rownolegle_srodowiska}. Trening przeprowadzono na karcie graficznej RTX 4070. Trening obydwu polityk zajmował około dwóch godzin. Ponieważ każde środowisko działa niezależnie, rozjeżdza sie co sie dzieje na stanowsikach. Każdy epizod to około 100 skonczonych cos tam nie wiem jak to opisac co i jak ale to wazne 
 
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{imgs/rownolegle_srodowiska.png}
+    \caption{Równolegle pracujące środowiska}
+    \label{rys:srodowiska}
+\end{figure}
 
 \begin{table}[H]
   \centering

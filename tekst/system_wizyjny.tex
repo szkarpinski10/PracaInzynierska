@@ -1,0 +1,22 @@
+\chapter{System wizyjny}
+
+\subsection{Przygotowanie kostek}
+Podczas treningu oraz testów polityk pozycja kostek jest ciągle znana. W rzeczywistości nie jest to możliwe lub jest utrudnione ograniczone. Celem wyznaczenia pozcyji kostek w rzeczywstosci wykorzystano april tagi. Z ich wykorzystaniem zwykłą kamerka moze okreslić położenie i orientację w 3D. Każdy z naklejonych kodów ma własne ID od 0 do 17 oraz oznaczaja inną ścianke. 0 -5 kostka niebieska, 6-11 kostka czerwona, 12-17 kostka zielona. Maja rozmiar 35 mm. Tagi zostaly wydrukowane oraz naklejone na ksotki taśmą dwustronną. Jest to świadome uproszczenie, tak aby wykrywanie i pozcyja kostek nie byla ograniczeniem dla polityki.
+
+
+\subsection{Kalibracja kamer}
+??????? nie wiem czy to dam 
+
+
+\subsection{Wybór kamery}
+Do wykorzystania miałem 2 kaermy. Jedna na chwytaku oraz druga na statywie obok stołu. Początkowo uznałem, że kamera w chwytaku będzie lepsza, da lepszy pomiar oraz precyzyjnejszy oraz nie będzie problemu z ciaglym kaliborwaniem kamery bo stół na kółkach i czesto zmienial pozycje. Okazało sie, ze to nei jest dobre rozwiazanie. Podczas chwytania i wykonywania zadania zdarzalo sie ze chwytak tracal kostke, a pozcyja nie byla aktualizowana, tak wiec jeden pomiar pozycji na start nie byl optymalny. Dlatego od tego momentu kazda z polityk ybla sprawdzana an kamerze ze statywu. 
+
+
+\subsection{Koncowe dzialanie systemu wizyjnego i przekazywanie polozenia kostek}
+
+Kamerka Logitech ciągle obserwuje scene przed robotem. 
+
+
+
+\subsection{Uproszczenia}
+Ponieważ kostka w chywtaku jest trudna do zlokalizowania przyjęto uproszczenie jakim jest uznaie pozycji kostki jako puntku TCP. 

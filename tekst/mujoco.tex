@@ -24,10 +24,61 @@ W każdym kroku odczytywany jest stan robota i kostek, na podstawie których two
 
 Podczas pierwszego uruchomienie polityki w MuJoCo zaobserowowano, że robot porusza się znacznie inaczej niż w Isaac Sim. Ramię robota wykonywało szybkie i chaotyczne ruchy strącając kostki ze stołu oraz uderzając w niego.
 
-Przyczyną były różne ustawienia robota. W Isaacu wartośtego zachowania była się wyłączona kompesacja grawitacji w Isaacu oraz inne ustawienia regulatora PD ora z sztywności stawów robota. Następnie zmieniono sposób sterowania robota na przyrstowy. Sterowanie bezwględne powodowało, że polityka dostawala dalekie pozycje, co powodowało, że robot musiał sie rozpędzć i jego mocne szarpanie. Dodatkowo zmniejszono limit prędkości z maksymanie 1,5 rad/s na 0,8 rad/s. Wzmocenia regulatora PD ustawiono zgodnie z bilbioteką \texttt{panda\_py}, wykorzystywaną do sterowania rzeczywistym robotem. Dodatkowo dodano ich losowanie przez mnożnik 0,75-2,0, tak aby polityka lepiej radziłą sobie z różnymi ustwieniami wzmocnien oraz sztywnosci. Po tych zmianach ramię poruszało się tak samo w MuJoCo jak w Isaacu Sim. 
+Przyczyną były różne ustawienia robota, sztywność oraz tłumienie regulatora PD. W Isaacu dodatkowo była wyłączona kompensacja grawitacji ramienia. Dodatkowym problemem okazało się bazowo ustawione sterowanie bezwględne, ponieważ polityka wysyłała dalekie pozycjie od pozycji aktualnej, co powodowało szarpanie ramienia.
+
+
+Dzięki tym obserwacjom poprawiono konfigurację w Isaacu. Ustawiono takie same współczynniki tłumienia i sztywności zgodnie z biblioteką \texttt{panda\_py}, włączono kompensację grawitacji ramienia oraz zmieniono sposób sterowania na przyrostowy. Dodatkowo zmieniono ograniczenie prędkości z 1,5 rad/s do 0,8 rad/s. Dodatkowo dodano do treningu mnożenie współczynników tłumienia i sztyności z zakresu od 0,75 do 2, aby politka umiałą sobie poradzić z róznymi ustawieniami regulatora. Po tycg zmianach poruszanie ramienia w Isaac Sim było podobne do MuJoCo.
+
+
+
+
+
 
 \subsubsection{Różnice w silniach fizycznych}
 Oglądając wyternowane polityki w Isaacu można było zaobserwować, że robot pomimo krzych chwytów łapię kostkę. Po testach w MuJoCo, robot łapał kostkę jakby to było mydło. W ogóle tego nie potrafił. Kostka w Isaacu wkręcała się i chwytak łapał ją nawet  pod katem 35 stopni, co w mujoco było niewykonalne dla robota. Oglądajac polityke w mujoco mozna bylo zaobserwowac, ze chwytanie wyternowane na silniku Nvidii Physx jest znacznie prostsze przez co robot robi to niedbale. W Isaacu jest to wystraczajace i skutecznosc chwytania bylo na poziomie 100\%. ale w mujococ juz nie. Z tego powodu dodano 3 doatkowoe nagrody pomocnicze. Po ich dodaniu robot znacznie lepiej zaczal chwytac kostke. 
+
+W pierwszej kolejności dodano nagrodę grasp\_yaw\_align oraz obserwację kąt między chytakiem a kostkami. Po tej zmianie robot zaczał ustawiać chywtak równolegle do kostkek co pozwoliło na uzyskanie większej skuteczności chwytaniw w mujoco. Potem dodano jeszcze dwie nagrody tak aby zwiększyc skutecznośc chwytu, xy\_align nagradzającą centrowanie chwtaka nad środkiem kostki oraz grasp\_height za zamyaknie chwytaka na odpowieniej wysokości kostki. 
+
+Po wprowadzeniu tych nagród udalo sie uzyskac skutecznosc podobna do isaaca, chociaz mujooc zawsze gorsze mial wyniki dlatego tez od tej pory wszystkie testy byly przeprowadzane w mujoco. 
+
+
+\subsubsection{Wybór modelu}
+Podczas treningu modele zapisywane były co 50 iteracji, dlatego też z jednego treningu otrzymywano wiele wersji tej samej polityki. Nie zawsze wyższa suma nagród oznacza lepszy model, dlatego modele trafiające na rzeczywistego robota były wybierane na podstawie testów w MuJoCo. Testy były przeprowadzane na 100 różnych ustawieniach sceny początkowej. Poniższe tabele dotyczą jedynie osatniej i najbardziej dopracowanej polityki. 
+
+\begin{table}[H]
+    \centering
+    \caption{Wyniki modeli polityki pierwszej w MuJoCo}
+    \label{tab:wybor_p1}
+    \begin{tabular}{cc}
+        \hline
+        \textbf{Iteracja} & \textbf{Udane próby na 100} \\
+        \hline
+        1750 & 93 \\
+        2400 & 92 \\
+        2700 & 93 \\
+        3000 & 88 \\
+        \textbf{3300} & \textbf{89} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption{Wyniki modeli polityki drugiej w MuJoCo}
+    \label{tab:wybor_p2}
+    \begin{tabular}{cc}
+        \hline
+        \textbf{Iteracja} & \textbf{Udane próby na 100} \\
+        \hline
+        2000 & 52 \\
+        \textbf{2700} & \textbf{72} \\
+        3300 & 66 \\
+        4000 & 69 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Pomimo, że pierwsza polityka miała więcej sukcesów w iteracji 2700 to został wybrany model 3300, ponieważ polityka nie nauczyła się jeszcze poprawnie wracać do pozycji domowej. Natomiast w drugiej polityce wybrano model z największą ilością udanych prób. 
 
 \subsubsection{bezpieczenstow}
 Głównym obawa przed uruchomeineim polityk na prawdzimym robocie byla kwerstia nieuszczodzenia robota, zeby nie zachowal sie tak jak podczas pierszego właczenia. Dodatkowo okazalo sie, ze robot nie majac zadnej kary ani inofracj zwrotnej ze kontak ze stolem jest niepozadany okolo 50\% chwytów miał kontak ze stolem. Dlatego tez w ramach bezpieczenstwa dodano filtr CBF. Tutaj tabelka z wynikami.
