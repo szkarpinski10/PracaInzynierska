@@ -51,11 +51,11 @@ Dodatkowym atutem podzielienia zadania na dwa etapy jest możliwość osobnego t
 
 
 \section{Stworzenie sceny treningowej}
-Utworzona scena ma jak najwienierniej odwzorować rzeczywiste stanowisko w pracowni. Porównanie obydwu stanowisk przedstawiono na rysunku~\ref{rys:stanowiska}. Scena składa się z trzech kostek o kolorach niebieskim, czerwonym i zielonym, manipulatora Franka Panda oraz stołu. Konfigurację sceny dopełnia podłoga, oświetlenie oraz czujniki położenia, które umożliwiają odczytanie pozycji określonych punktów w każdym kroku symulacji.
+Utworzona scena ma jak najwierniej odwzorować rzeczywiste stanowisko w pracowni. Porównanie obydwu stanowisk przedstawiono na rysunku~\ref{rys:stanowiska}. Scena składa się z trzech kostek o kolorach niebieskim, czerwonym i zielonym, manipulatora Franka Panda oraz stołu. Konfigurację sceny dopełnia podłoga, oświetlenie oraz czujniki położenia, które umożliwiają odczytanie pozycji określonych punktów w każdym kroku symulacji.
 
-Do zadania dodano trzy takie punkty. Dwa z nich znajdują się na końcówkach palców chwytaka przesunięte o 46 milimetrów. Trzecim jest punkt TCP, pomiędzy palcami presunięty o 10,34 cenymetra od kołnieża chwytaka. 
+Do zadania dodano trzy takie punkty. Dwa z nich znajdują się na końcówkach palców chwytaka przesunięte o 46 milimetrów. Trzecim jest punkt TCP, pomiędzy palcami presunięty o 10,34 centymetra od kołnierza chwytaka. 
 
-W konfigracji sceny ustawiono również parametry początkowe kostek: wymiary 50x50x50 milimetrów, masę równą 50 gramów, tarcie, sposób jego liczenia przy kontacie z inną powierzchnią oraz sprężystość. Przy kontakcie dwóch powierzchni przyjmowany jest mniejszy współczynnik tarcia. Dzięki managerowi zdarzeń parametry te są losowane na każdym ze stanowisk. Masa i tarcie losowane są raz, na początku treningu, a pozycja kostek w każdym epizodzie. 
+W konfiguracji sceny ustawiono również parametry początkowe kostek: wymiary 50x50x50 milimetrów, masę równą 50 gramów, tarcie, sposób jego liczenia przy kontacie z inną powierzchnią oraz sprężystość. Przy kontakcie dwóch powierzchni przyjmowany jest mniejszy współczynnik tarcia. Dzięki managerowi zdarzeń masa, tarcie i sprężystość są losowane na każdym ze stanowisk. Masa i tarcie losowane są raz, na początku treningu, a pozycja kostek w każdym epizodzie. 
 
 \begin{figure}[htbp]
     \centering
@@ -117,7 +117,7 @@ Konfigurację sceny uzupełniają parametry symulacji oraz robota, przedstawione
 
 \section{Elementy środowiska}
 \subsection{Akcje}
-Manager akcji odpowiada za zamianę wyjścia polityki na polecenia dla przegubów oraz chwytaka. Akcja Jest to wektor składający sie z ośmiu cyfr. Siedem pierwszych odpowiada za zmianę kąta na przegubach. Przeguby robota są sterowanie w sposób przyrostowy, co oznacza, że do aktualnej pozycji jest dodawany kąt obrotu, zgodnie z poniższym wzorem. Wzór jest stosowany do każdego z przegubów. 
+Manager akcji odpowiada za zamianę wyjścia polityki na polecenia dla przegubów oraz chwytaka. Akcje to wektor składający sie z ośmiu liczb. Siedem pierwszych odpowiada za zmianę kąta na przegubach. Przeguby robota są sterowanie w sposób przyrostowy, co oznacza, że do aktualnej pozycji jest dodawany kąt obrotu, zgodnie z poniższym wzorem. Wzór jest stosowany do każdego z przegubów. 
 \begin{equation}
     q_{\text{zad}} = q + 0{,}03 \cdot a 
 \end{equation}
@@ -129,16 +129,16 @@ gdzie:
     \item $0{,}03$ -- skala akcji [rad], 
 \end{itemize}
 
-Akcja jest wybierana co krok polityki czyli co 60 ms. Dodatkowo istnieje ograniczenie prędkości maksymalnie 0,3 rad/s. Przy kroku trwajacym 60 ms maksymalna zmiana kąta wynosi 0,018 rad. W wypadku gdy politka chce wykonać ruch większy niż 0,018 radiana, zostaje on przycięty do tej wartości.
+Akcja jest wybierana co krok polityki czyli co 60 ms. Dodatkowo istnieje ograniczenie prędkości przegubów do 0,3 rad/s. Przy kroku trwajacym 60 ms maksymalna zmiana kąta wynosi więc 0,018 rad.
 
-Ósma liczba w wektorze akcji odpowiada za zamykanie lub otwieranie chwytaka, w sposób symetryczny. Sterowanie odbywa się w sposób binary, ujemna liczba oznacza zamknięcie chytaka, nieujemna jego otwarcie. Tak samo jak przeguby prędkość poruszania się palców chwytaka jest ograniczona w zakresie od 0,012 do 0,018 m/s. Jego maksymalny rozstaw wynosi osiem centymetrów, przy złapaniu kostki palce zatrzymują się na szrokości około pięciu centymerów.
+Ósma liczba w wektorze akcji odpowiada za zamykanie lub otwieranie chwytaka w sposób symetryczny. Sterowanie odbywa się w sposób binary, ujemna liczba oznacza zamknięcie chwytaka, nieujemna jego otwarcie. Prędkość poruszania się palców chwytaka jest losowana w zakresie od 0,012 do 0,018 m/s. Maksymalny rozstaw wynosi 80 milimetrów i przy złapaniu kostki palce zatrzymują się na szerokości około 50.
 
 \subsection{Obserwacje}
-Obserwacje ze środowiska są przedstawione w postaci wektora składającego się z 78 liczb. Obserwacje opisują stan robota, chytaka, położenie i orientację kostek oraz ich wzajeme relacje. W symulacji wszystkie dane są idealne, natomiast w rzeczywistości istnieje pewna niepewność pomiarów. Dlatego też do większości obserwacji dodawany jest szum tak, aby politka umiała sobie radzić z nieidealnymi wartościami. Szum to dodawana losowa wartość z rozkładu równomiernego, co oznacza, że szansa na wylosowanie danej wartości jest taka sama z zadanego przedziału. Szum jest losowany przy każdym kolejnym kroku polityki czyli co 60 ms dla każdego z 4096 stanowisk. 
+Obserwacje ze środowiska są przedstawione w postaci wektora składającego się z 78 liczb. Opisują stan robota i chytaka oraz położenie i orientację kostek i ich wzajeme relacje. W symulacji wszystkie dane są idealne, natomiast w rzeczywistości pomiary obarczone są pewnym błędem. Dlatego też do większości obserwacji dodawany jest szum tak, aby politka umiała sobie radzić z nieidealnymi wartościami. Szum to dodawana losowa wartość z rozkładu jednostajego, co oznacza, że każda wartość z danego przedziału ma takie samo prawdopodobieństwo na wylosowanie. Szum jest losowany w każdym kolejnym kroku polityki, czyli co 60 ms dla każdego z 4096 stanowisk. 
 
 \begin{table}[H]
     \centering
-    \caption{Obserwacje w środowisku wraz z szumem}
+    \caption{Obserwacje w środowisku}
     \label{tab:obserwacje}
     \begin{tabular}{lcc}
         \hline
@@ -162,17 +162,17 @@ Obserwacje ze środowiska są przedstawione w postaci wektora składającego si�
 
 
 \subsubsection{Obserwacje stanu robota}
-W pierwszej kolejności do wektora obserwacji przekazano informacje opozycji oraz prędkości manipulatora Franka, jego siedmiu przegubów oraz dwóch palców chwytaka. Pozycja przegubó i palców jest liczona względem pozycji domowej*(tabela~\ref{tab:pozycja_domowa}). Gdzy ramię się tam znajduje, wartość obserwacji dla każdego z przegubów jest równa 0.  Dodatkowo dodawana jest obserwacja ostatniej wykonanej akcji polityki. Robot wykonuje polecenia z opóźnieniem, a polityka nie pamięta poprzednich kroków. Dzięki tej obserwacji polityka wie jaką akcję zleciła robotowi do wykonania. 
+W pierwszej kolejności do wektora obserwacji przekazano informacje o pozycji oraz prędkości siedmiu przegubów robota oraz dwóch palców chwytaka. Pozycje przegubów i palców są liczone względem pozycji domowej (tabela~\ref{tab:pozycja_domowa}). Gdy ramię się tam znajduje, wartość obserwacji dla każdego z przegubów jest równa 0. Do wektora dodawana jest również obserwacja ostatniej wykonanej akcji polityki. Robot wykonuje polecenia z opóźnieniem, a polityka nie pamięta poprzednich kroków. Dzięki tej obserwacji polityka wie jaką akcję ostatnio zleciła robotowi do wykonania. 
 
 
 \subsubsection{Pozycja oraz orientacja chwytaka}
 
-Wektor obserwacji oprócz pozycji i prędkości przegubów zawiera również pozycję oraz orientację chwytaka, liczone względem podstawy robota. Pozycja punktu między palcami jest zapisana w postaci X,Y,Z, a orientacja to kwaternion. Pozycję chwytaka można wyliczyć z kąta przegubów, pomimo tego dodano kolejną obserwację, tak aby sieć nie musiała uczyć sie tej zależności i przyśpieszyć trenining. 
+Wektor obserwacji, oprócz pozycji i prędkości przegubów, zawiera również pozycję oraz orientację chwytaka, liczone względem podstawy robota. Pozycja punktu między palcami jest zapisana w postaci $x$, $y$, $z$, a orientacja w postaci kwaternionu. Pozycję chwytaka można wyliczyć z kąta przegubów. Pomimo tego dodano ją do obserwacji, tak aby sieć nie musiała uczyć się tej zależności,co ułatwia trenining. 
 
 
-\subsubsection{Pozycje, orientacje kostek oraz ich zależności między chwytakiem}
+\subsubsection{Pozycje, orientacje kostek oraz ich położenie względem chwytaka}
 
-Najbardziej rozbudowaną grupą jest obserwacja, która dokłanie opisuje położenia kostek w środowisku treningowym. Pozycja kostek zapisana jest w postaci $x$,$y$,$z$ względem bazy robota, tak samo jak obserwacja położenia chwytaka. Orientacja kostek jest zapisana w postaci kwaternionów. Dodatkowo dodany jest wektor odległości chwtytaka od każdej z kostek oraz relacje między nimi. Pozycje kostek względem siebie są przedstawione zgodnie z wzorami poniżej.
+Najbardziej rozbudowaną grupą jest obserwacja, która dokładnie opisuje położenia kostek w środowisku treningowym. Pozycje kostek zapisane są w postaci $x$, $y$, $z$ względem bazy robota, tak samo jak obserwacja położenia chwytaka. Orientacja kostek jest zapisana w postaci kwaternionów. Dodano również wektory pozycji od chwytaka do każdej z kostek oraz między nimi. Pozycje kostek są przekazywane jako:.
 
 \begin{equation}
     p_{\text{nieb}} - p_{\text{czer}}, \quad
@@ -180,19 +180,23 @@ Najbardziej rozbudowaną grupą jest obserwacja, która dokłanie opisuje poło�
     p_{\text{nieb}} - p_{\text{ziel}} 
 \end{equation}
 
-Mała literka p to skrót od słowa pozycja, zapisana w postaci $x$,$y$,$z$ względem bazy robota. 
+gdzie:
+\begin{itemize}
+    \item $p$ -- oznacza pozycję środka kostki ($x$, $y$, $z$) względem podstawy robota.
+\end{itemize}
+ 
 
-Dodano również obserwację, która mówi jak obrócony jest chwytak względem każej z kostek. Dla każdej z kostek jest to para liczb $\sin(4\alpha)$ i $\cos(4\alpha)$, gdzie $\alpha$ oznacza kąt między chytakiem a kostką. Cosinus określa, jak bardzo chwytak jest przekręcony względem ścianek kostek, a sinus, w którą stronę. Liczba cztery wynika z tego, że kostka wygląda tak samo co 90 stopni. Celem tej obserwacji jest ustawienie palców chwytaka równolegle do ścianek kostki, co zapewnia najlepsze warunki do chwytu. 
+Dodano również obserwację, która mówi jak obrócony jest chwytak względem każdej z kostek. Dla każdej z kostek jest to para liczb $\sin(4\alpha)$ i $\cos(4\alpha)$, gdzie $\alpha$ oznacza różnicę kątów obrotu chwytaka i kostki. Cosinus określa, jak bardzo chwytak jest przekręcony względem ścianek kostek, a sinus, w którą stronę. Liczba cztery wynika z tego, że kostka wygląda tak samo co 90 stopni. Celem tej obserwacji jest ułatwienie polityce ustawienia palców chwytaka równolegle do ścianek kostki, co zapewni najlepsze warunki do chwytania. 
 
 
-\subsubsection{Punkt wyjścia budowania obserwacji dla własnego środwiska}
+\subsubsection{Źródło obserwacji}
 
-Punktem wyjścia budowania obsweracji dla środowsika było przykładowe środowisko dla zadania Stack z wykorzystaniem uczenia przez imitację. Zostały usunięte powtórzone dane takie jak pozycje i orientacje kostek oraz palców oraz dodano obrót chwytaka względem kostek. Dodana obserwacja wynikła z problemu jakim było nierównoległe obracanie chwytaka względem płaszczyzny ścianek kostek. Dodano również szum do obseracji. 
+Punktem wyjścia do budowy odpowiednich  obsweracji dla własnego środowiska było przykładowe zadanie Stack z Isaac Lab, przygotowane do uczenia przez imitację. Usunięto z nich powtórzone dane, takie jak pozycje i orientacje kostek, pozycje palców oraz dodano obrót chwytaka względem kostek. Obserwację dodano, ponieaważ chwytak nie ustawiał się równolegle do ścianek kostek. Dodano również szum do obserwacji. 
 
 
-\section{Zdarzenia}
+\subsection{Zdarzenia}
 
-Manadżer zdarzeń odpowiada za modyfikowanie warunków w środowisku uczącym. Celem modyfikacji jest nauczenie modelu róznych warunków tak, aby nie uczył sie wykonywać sekwencji na pamięć, ale żeby potrafił wykonać zadanie oraz zmniejszanie różnic pomiędzy symulacją, a rzeczywistością. Zdarzenia występują na starcie treningu oraz na początku każdego z epizodu. 
+Manager zdarzeń odpowiada za modyfikowanie warunków w środowisku uczącym. Celem modyfikacji jest uczenie modelu w różnych warunkach, aby nie uczył sie wykonywać sekwencji na pamięć, ale potrafił wykonać zadanie. Zmniejsza to również wpływ różnic pomiędzy symulacją, a rzeczywistością. Zdarzenia występują na starcie treningu lub na początku każdego epizodu. Ich listę przedstawiono w tabeli~\ref{tab:zdarzenia}.
 
 
 \begin{table}[H]
@@ -203,7 +207,7 @@ Manadżer zdarzeń odpowiada za modyfikowanie warunków w środowisku uczącym. 
         \hline
         \textbf{Element losowany} & \textbf{Zakres} \\
         \hline
-        \multicolumn{2}{c}\textit{Na starcie treningu} \\
+        \multicolumn{2}{c}{\textit{Na starcie treningu}} \\
         \hline
         Masa kostek & 30--70 g \\
         Tarcie statyczne kostek & 0,2--0,5\\
@@ -225,15 +229,15 @@ Manadżer zdarzeń odpowiada za modyfikowanie warunków w środowisku uczącym. 
 
 
 \subsubsection{Zdarzenia robota}
-Jednym ze zdarzeń jest dodanie szumu do pozycji startowej, tak aby polityka wiedziała jak się zachować w przypadku trochę innej niż pozycja domowa. Szum ma rozkład normalny o $\sigma = 0{,}1$ radiana, co daje około 6 stopni odchylenia. Dodatkowo dodano losowanie wzmocnień PD regulatora robota przez mnożnik od 0,75-2,0, tak, aby polityka potrafiła poradzić sobie z różnymi ustawieniami i różnicami między symulacją a rzeczywistością.
+Jednym ze zdarzeń jest dodanie szumu do pozycji początkowej, aby polityka potrafiła wykonać zadanie również wtedy, gdy ramię zaczyna w nieco innej poizycji niż domowa. Szum ma rozkład normalny o odchyleniu standarowym $\sigma = 0{,}1$ radiana, czyli około 6 stopni odchylenia. Dodatkowo dodano losowanie wzmocnień PD regulatora, które są mnożone przez wartość z zakresu od 0,75-2,0, aby polityka potrafiła poradzić sobie z różnymi ustawieniami i różnicami między symulacją a rzeczywistością.
 
 
 \subsubsection{Zdarzenia kostek}
-Głównym zdarzeniem, dzięki któremu polityka uczy się wykonywać zadanie, a nie tylko je zapamiętać jest losowanie pozycji oraz obrotu kostek na start każdego epizodu. Do tego zadania wykorzystano funkcję z zadania Stack z Isaac Lab przygotowanego pod uczenie przez naśladowanie. Kostka zawsze leżała na stole tą samą ścianką, ale była obracana względem osi pionowej. Po wytrenowaniu modelu okazało się, że polityka ma problemy z chytaniem czerwonej kostki. Pomimo, że kostka wygląda identycznie leżąc na każdej ze ścianek, sieć otrzymuje inne kwaterniony i ma problemy z nieznaną sytuacją. Dlatego też funkcja została zmodyfikowana, tak aby kostka obracała się w pełnym zakresie i mogła leżeć na każej z 6 ścianek. Po tej modyfikacji skuteczność chwytania zauważalnie wzrosła. 
-Pozycje są losowane w osi $x$ od 0,35-0,55 m przed podstawą robota oraz na boki w zakresie $\pm$ 20 cenymetrów. Środki kostek są losowane przynjaniej 10 cenymetrów od siebie, wynika to z zastosowania chwytaka, który potrzebuje wolnej przestrzeni, aby nie uderzyć w inne kostki przy chwytaniu. 
+Głównym zdarzeniem, dzięki któremu polityka uczy się wykonywać zadanie, a nie tylko je zapamiętać, jest losowanie pozycji oraz obrotu kostek na start każdego epizodu. Wykorzystano do tego zadania funkcję z zadania Stack z Isaac Lab. W jej bazowej wersji kostka zawsze leżała na stole tą samą ścianką, ale była obracana względem osi pionowej. Po wytrenowaniu modelu okazało się, że polityka ma problemy z chwytaniem czerwonej kostki. Kostka wygląda identycznie leżąc na każdej ze ścianek, jednak sieć otrzymuje inny kwaternion, którego nie widziała podczas treningu i ma problemy z nieznaną sytuacją. Dlatego też funkcja została zmodyfikowana, tak aby kostka obracała się w pełnym zakresie i mogła leżeć na każdej z 6 ścianek. Po tej modyfikacji skuteczność chwytania zauważalnie wzrosła. 
+Pozycje są losowane w osi $x$  w zakresie 0,35--0,55 m przed podstawą robota oraz na boki w zakresie $\pm 20$ cm. Środki kostek są losowane przynajmniej 10 cm od siebie. Wynika to z zastosowania chwytaka, który potrzebuje wolnej przestrzeni, aby nie uderzyć w inne kostki przy chwytaniu. 
 Dodatkowo w treningu losowane jest tarcie, masa oraz sprężystość kostek. Wartości te są losowane na początku treningu dla każdego z 4096 stanowisk. 
 
-Zakres losowania masy kostek został dobrany względem bazowej masy kostki. Kostki ważą 50 gramów tak wiec dodano i odkęto 20 i powstał zakres. Współczynnik tarcia, został obliczony przy wykonaniu prostego doświadczenia, kładąc dwie kostki na sobie, a następnie powolnym przechylaniu wieży. Górna kostka zaczęła się zsuwać przy kącie około $20^\circ$. Jest to moment, gdy siła tarcia jest równa składowej siły grawitacji, która powoduje jej zsuwanie. 
+Zakres losowania masy kostek został dobrany względem bazowej masy kostki. Kostki ważą 50 g, zakres przyjęto jako $\pm 20$ g od tej wartości. Współczynnik tarcia wyznaczono w prostym doświadczeniu. Dwie kostki ułożono na sobie, a następnie powoli przechylano. Górna kostka zaczęła się zsuwać przy kącie około $20^\circ$. Jest to moment, gdy siła tarcia jest równa składowej siły grawitacji, która powoduje jej zsuwanie. 
 
 \begin{equation}
     mg\sin\theta = \mu_s \, mg\cos\theta
@@ -243,42 +247,29 @@ Po uroszczeniu równania otrzmano:
 \begin{equation}
 \mu_s = \tan\theta = \tan20^\circ \approx 0{,}36
 \end{equation}
-\noindent gdzie $m$ to masa kostki, $g$ to przyśpieszenie ziemskie, a $\theta$ to kąt nachylenia. Ponieważ były to wyznacznie tylko orientacyjen zwiększono zakres losowania współczynnika od 0,2-0,5. Sprężystość kostek przyjęto szacunkowo w zakresie od 0,2-0,5.
+gdzie:
+\begin{itemize}
+    \item $\mu_s$ -- współczynnik tarcia statycznego,
+    \item $m$ -- masa kostki,
+    \item $g$ -- przyspieszenie ziemskie,
+    \item $\theta$ -- kąt nachylenia. 
+\end{itemize}
+
+
+Był to jedynie pomiar orientacyjny, dlatego też wartość jest losowana z zakresu 0,2--0,5. Sprężystość kostek przyjęto szacunkowo w zakresie 0,2--0,5.
 
 
 \subsubsection{Zdarzenia chwytaka}
 
-Na początku każdego epizodu losowana jest prędkość poruszania się palców chwytaka z zakresu od 0,012-0,018 m/s. Celem takiego zdarzenia było wyuczenie polityki, żeby podnosić kostkę po poprawnym jej chwyceniu, a nie po stałej ilości kroków. 
+Na początku każdego epizodu losowana jest prędkość poruszania się palców chwytaka z zakresu 0,012--0,018 m/s. Celem tego zdarzenia bjest nauczenie polityki, żeby podnosić kostkę dopiero po jej poprawnym chwyceniu, a nie po stałej liczbie kroków. 
 
 \subsubsection{Zdarzenia w polityce drugiej}
-Główną różnicą w zdarzeniach w polityce drugiej jest inny układ startowy kostek. Czerwona kostka jest już ułożona na niebieskiej. Dodatkowo jest istnieje losowe przesunięcie $\pm 1$ centymetr w osiach $x$,$y$, co ma na celu symulować niedokładność polityki pierwszej. 
-
-\section{Terminacje}
-W wypadku, gdy robot strąci kostkę ze stołu natępuje terminacja epizodu. Bez wszystkich kostek robot nie jest w stanie wykonać poprawnie całej sekwencji, dlatego też przy pomocy manadżera terminacji epizod kończy się. Istnieją dwa rodzaje zakończenia epizodu, podczas jego trwania lub na jego koniec. Maksymalny czas trwania epizodu w obydwu politykach trwa 1000 krokow czyli 60 sekund. 
-
-
-\begin{table}[H]
-    \centering
-    \caption{Warunki zakończenia epizodu}
-    \label{tab:termiacje}
-    \begin{tabular}{lll}
-        \hline
-        \textbf{Terminacja} & \textbf{Warunek} & \textbf{Polityka}\\
-        \hline
-        Koniec czasu & upłynięcie 60 sekund & 1 i 2\\
-        Zrzucenie kostki & środek kostki 5 cenymetrów poniżej blatu & 1 i 2 \\
-        Przewrócenie ułożeonej wieży & wieża stała min. 0,6 sekundy, po czym została zniszczona & 1 i 2\\
-        Zniszczenie wieży startowej & czerwona kostka została zrzucona z niebieskiej & 2 \\
-        \hline
-    \end{tabular}
-\end{table}
-
-Ułożenie wieży nie powoduje zakończenia epizodu. Ułożona wieza daje nagrodę do końca epizodu oraz po jej ułożeniu nagradzane jest ustawienie się ramienia w pozycji domowej. Dotrwanie do końca czasu w raz z rosnącymi nagrodami służyło jako miara postępu treningu. Stabilność wieży jest sprawdzana przez 10 kroków. Dzięki temu epizod kończy się tylko po przewróceniu już ułożonej wieży, a nie są brane pod uwagę niedokładne odłożenia kostki. W polityce drugiej dodano terminację, która sprawdza przesunięcie czerwonej kostki względem niebieskiej. Gdy czerwona jest presunięta o więcej niż 2,5 cenymetra następuje terminacja. Ma to na celu nie tylko trafiać w sytuacje gdy robot zrzuci kostkę całkowicie, ale również jej trącenia. 
+Główną różnicą w polityce drugiej jest inny układ startowy kostek, gdzie czerwona kostka jest już ułożona na niebieskiej na starcie. Jest ona losowo przesunięta o maksymalnie $\pm 1$ centymetr w osiach $x$ i $y$, co ma na celu odwzorowanie niedokładności polityki pierwszej. Wieża oraz kostka zielona są losowane w tym samym obszarze co w polityce pierwszej. 
 
 
 \subsection{Nagrody}
 
-Rolą nagród poczas uczenia jest przekazanie polityce informacji zwrotnej, czy ruchy, które wykonuje są pożądane. Gdyby nagroda była przyznawana tylko za postawioną wieżę, robot praktycznie nigdy nie odkryłby tego stanu ani sposobu, jak do niego dojść. Z tego powodu nagradzany jest każdy z pomniejszych etapów, co prowadzi do wykonania pełnego zadania. W obydu politykach można wyróznić poszczególne etapy:
+Rolą nagród podczas uczenia jest przekazanie polityce informacji zwrotnej, czy wykonywane ruchy są pożądane. Gdyby nagroda była przyznawana tylko za postawioną wieżę, robot praktycznie nigdy nie odkryłby tego stanu ani sposobu, jak do niego dojść. Z tego powodu nagradzany jest każdy z pomniejszych etapów, co prowadzi do wykonania pełnego zadania. W obydwu politykach można wyróżnić cztery etapy:
 
 \begin{enumerate}
     \item dojazd do kostki,
@@ -287,13 +278,19 @@ Rolą nagród poczas uczenia jest przekazanie polityce informacji zwrotnej, czy 
     \item powrót do pozycji domowej.
 \end{enumerate}
 
-W każdym kroku polityki nagroda jest liczona jako ważona suma wszystkich składowych:
+W każdym kroku polityki nagroda jest liczona jako suma ważona wszystkich składowych:
 
 \begin{equation}
     r_t = \Delta t \sum_{i} w_i \,f_i
 \end{equation}
+gdzie:
+\begin{itemize}
+    \item $f_i$ -- wartość $i$-tej nagrody,
+    \item $w_i$ -- jej waga,
+    \item $\Delta t = 0{,}06$ s -- czas trwania jednego kroku polityki.
+\end{itemize}
 
-\noindent gdzie $f_i$ to wartość $i$-tej nagrody, $w_i$ to jej waga, a $Delta t = 0{,}06$ s to czas trwana jednego kroku polityki. Nagrody z ujemnymi wagami pełnią rolę kar.
+Każde wyjście nagrody jest następnie mnożone przez wagę. Nagrody z ujemnymi wagami pełnią rolę kar.
 
 
 \begin{table}[H]
@@ -350,16 +347,22 @@ W każdym kroku polityki nagroda jest liczona jako ważona suma wszystkich skła
 
 
 \subsubsection{Nagrody za dojazd do kostki}
-Pierwszy etap zadania jest realizowany przez nagrodę rosnącą wraz z zmniejszaniem się odległości chwytaka do kostki. Przyjmuje ona wartości, gdzie 0 oznacza chwytak daleko od koski, a 1 przy kostce. 
+Pierwszy etap zadania jest realizowany przez nagrodę rosnącą wraz z zmniejszaniem się odległości chwytaka do kostki. Przyjmuje ona wartości, od 0 gdy punkt TCP jest daleko od koski, do 1, gdy znajduje się w jej środku. 
 
 
 \begin{equation}
     f = 1 - \tanh\left(\frac{d}{\sigma}\right)
 \end{equation}
 
-\noindent gdzie $d$ to odległość punktu między palcami od środka kostki $\sigma$ określa, z jak daleka działa nagroda.
+gdzie:
 
-Zastosowano dwie takie nagrody, jednak z różnymi wartoścami $\sigma$, 0,4 oraz 0,1. Nagroda z $\sigma = 0,4$ (\texttt{reaching\_object}) działa jako nagroda zgrubna. Naprowadza ramię z większej odległości, ale w pobliżu kostki wartość nagrody prawie się nie zmienia. Nagroda z $\sigma = 0,1$ (\texttt{reaching\_object\_fine\_grained}) działa jako nagroda dokładna. Ma mniejszy zasięg działania, ale większą czułośc co zachęca agenta do dokłaniejszego ustwaiania chwytaka. 
+\begin{itemize}
+    \item $d$ -- odległość punktu między palcami od środka kostki,
+    \item $\sigma$ -- określa, z jak daleka działa nagroda
+\end{itemize}
+
+
+Zastosowano parę tej nagrody, jednak z różnymi wartoścami $\sigma$. Nagroda z $\sigma = 0,4$ (\texttt{reaching\_object}) działa jako nagroda zgrubna. Naprowadza ramię z większej odległości, ale w pobliżu kostki wartość nagrody nieznacząco się zmienia w porównaniu do nagrody dokładnej. Nagroda z $\sigma = 0,1$ (\texttt{reaching\_object\_fine\_grained}) działa jako nagroda dokładna. Ma mniejszy zasięg działania, ale większą czułośc co zachęca agenta do dokłaniejszego ustwaiania chwytaka. 
 
 \begin{figure}[htbp]
     \centering
@@ -368,11 +371,11 @@ Zastosowano dwie takie nagrody, jednak z różnymi wartoścami $\sigma$, 0,4 ora
 \label{wyk:tanh}
 \end{figure}
 
-Na wykresie~\ref{wyk:tanh} widć, że nagroda dokładna zaczyna działać dopiero w odległości mniejszej niż 30 cenymetrów. Z większej odległości za naprowadzenie chwytaka nad kostkę odpowiada nagroda zgrubna.
+Na wykresie~\ref{wyk:tanh} widć, że nagroda dokładna zaczyna działać dopiero w odległości mniejszej niż 30 cm. Z większej odległości za naprowadzenie chwytaka do kostkę odpowiada nagroda zgrubna.
 
-\subsubsection{Podniesienie i przeniesienie kostki}
+\subsubsection{Podniesienie kostki}
 
-Nagroda za podniesienie (\texttt{lift\_object}) jest przyznawana, gdy środek kostki znajdzie się powyżej 4 cenymetrów nad stołem, czyli kostka zostanie podniesiona na przynajmniej 1,5 centymetra:
+Nagroda za podniesienie (\texttt{lifting\_object}) jest przyznawana, gdy środek kostki znajdzie się powyżej 4 cm nad stołem, czyli kostka zostanie podniesiona przynajmniej na 1,5 centymetra:
 
 \begin{equation}
     f_{\text{pod}} = 
@@ -383,9 +386,9 @@ Nagroda za podniesienie (\texttt{lift\_object}) jest przyznawana, gdy środek ko
     \label{eq:podniesienie}
 \end{equation}
 
-gdzie
+gdzie:
 \begin{itemize}
-    \item $z_k$ to wysokość środka chwytanej kostki względem płaszczyzny stołu.
+    \item $z_k$ -- wysokość środka chwytanej kostki względem płaszczyzny stołu.
 \end{itemize}
 
 Nagradzany jest sam efetk końcowy, a nie sposób w jaki robot ma podnieść kostkę. Nagroda nie mówi, jak ustawić chwytak ani kiedy go zamknąć. Warunek jest również spełniony wtedy, gdy kostka leży ułożona na innej kostce, więc nagroda nie znika po poprawnym zbudowaniu wieży.
@@ -399,7 +402,7 @@ Jest to zmodyfikowna nagroda z przykładu Lift z Isaac Lab. W przykładzie celem
         1 - \tanh\left(\dfrac{d}{\sigma}\right) & \text{gdy } z_k > 0{,}04~\text{m}\\
         0 & \text{w przeciwnym razie}
     \end{cases}
-    \label{eq:przenoszenei}
+    \label{eq:przenoszenie}
 \end{equation}
 
 \noindent gdzie:
@@ -409,12 +412,12 @@ Jest to zmodyfikowna nagroda z przykładu Lift z Isaac Lab. W przykładzie celem
     \item $\sigma$ -- parametr określający zasięg oraz czułość działania nagrody.
 \end{itemize}
 
-Żeby nagroda działała, kostka musi być w powietrzu, tak aby robot nie przesuwał jej po stole. Podobnie jak przy dojeździe do kostki zastosowano dwa warianty zgrubny z $\sigma = 0{,}3$ m (\texttt{object\_goal\_tracking}), który naprowadza kostke z większej odległości, oraz dokładny z $\sigma = 0{,}05$ m (\texttt{object\_goal\_tracking\_fine\_grained}), który poprawia dokładność ustawienia nad celem. 
+Nagroda działa tylko wtedy, gdy kostka jest podniesiona, przez co robotowi nie opłaca się przesuwać jej po stole. Podobnie jak przy dojeździe do kostki zastosowano dwa warianty zgrubny z $\sigma = 0{,}3$~m (\texttt{object\_goal\_tracking}), który naprowadza kostke z większej odległości, oraz dokładny z $\sigma = 0{,}05$ m (\texttt{object\_goal\_tracking\_fine\_grained}), który poprawia dokładność ustawienia nad celem. 
 
 
 
 \subsubsection{Odłożenie kostki i budowa wieży}
-Głównym celem zadania jest zbudowanie wieży, dlatego nagroda za taki stan ma największą wagę ze wszystkich nagród. Nagroda (\texttt{cube\_2\_on\_cube\_1}) jest przyznawana, gdy kostka przenoszona znajduje się na kostce docelowej, przesunięcie ich środków jest mniejsze niż dwa cenymetry oraz chwytak jest otwarty. Dodatkowo wartość nagrody jest zależna od prędkości kostki układanej. Nagroda jest największa, gdy kostka się nie porusza i maleje wraz ze wzrostem jej prędkości. Ma to na celu poprawę odkładania kostki. 
+Głównym celem zadania jest zbudowanie wieży, dlatego nagroda za taki stan ma największą wagę ze wszystkich nagród. Nagroda (\texttt{cube\_2\_on\_cube\_1}), a w polityce drugiej (\texttt{cube\_3\_on\_cube\_2}) jest przyznawana, gdy kostka przenoszona znajduje się na kostce docelowej, przesunięcie ich środków jest mniejsze niż 2 cm oraz chwytak jest otwarty. Wartość nagrody jest zależna od prędkości układanej kostki. Nagroda jest największa, gdy kostka się nie porusza i maleje wraz ze wzrostem jej prędkości. Ma to na celu poprawę odkładania kostki. 
 
 \begin{equation}
     f_{\text{wie}}=
@@ -423,7 +426,14 @@ Głównym celem zadania jest zbudowanie wieży, dlatego nagroda za taki stan ma 
         0 & \text{w przeciwnym razie}
     \end{cases}
 \end{equation}
+gdzie:
+\begin{itemize}
+    \item $v$ -- prędkość układanej kostki [m/s],
+    \item $\sigma_v = 0{,}05$~m/s -- parametr określający czułość na prędkość.
+\end{itemize}
 
+
+Wieżę uznaje się za ułożoną, gdy przesunięcie środków kostke w płaszczyźnie XY jest mniejsze niż 2 cm oraz chwytak jest otwarty.
 
 Sama nagroda za ułożoną wieżę nie byla wystarczająca, aby polityka odkryła otwieranie chwytaka i budowę wieży, dlatego dodano nagrodę za otwieranie chwytaka(\texttt{release}). Celem nagrody jest doprowadzenie chwytaka do pełnego otwarcia nad wieżą.
 
@@ -456,12 +466,12 @@ gdzie:
 \begin{itemize}
   \item $c \in \{0, 1\}$ -- równe 1, gdy wieża stoi, a palce chwytaka są otwarte,
   \item $h$ -- wysokość TCP nad środkiem górnej kostki (wartości ujemne przyjmowane jako 0),
-  \item $e$ -- odległość ułożenia ramienia od pozycji startowej w przestrzeni przegubów,
-  \item $q_j$, $q_j^{\text{HOME}}$ -- aktualny kąt $j$-tego przegubu i jego kąt w pozycji startowej [rad],
+  \item $e$ -- odległość ułożenia ramienia od pozycji domowej w przestrzeni przegubów,
+  \item $q_j$, $q_j^{\text{HOME}}$ -- aktualny kąt $j$-tego przegubu i jego kąt w pozycji domowej [rad],
   \item $\sigma$ -- parametr szerokości funkcji: 3~rad (wariant zgrubny) lub 1~rad (wariant dokładny).
 \end{itemize}
 
-Czynnik h ma na celu zachęcenie robota, aby najpierw podniósł ramię do góry, a dopiero potem wrócił do pozycji domowej, tak aby zminimalizować ryzyko strącenia kostki z wieży. Nagroda występuje w dwóch wariantach zgrubnym $\sigma = 3$ oraz dokladnym $\sigma = 1$.
+Czynnik z wysokością $h$ ma na celu zachęcenie robota, aby najpierw podniósł ramię do góry, a dopiero potem wrócił do pozycji domowej, tak aby zminimalizować ryzyko strącenia kostki z wieży. Nagroda występuje w dwóch wariantach zgrubnym: $\sigma = 3$~rad (\texttt{home\_return}) oraz dokładnym $\sigma = 1$~rad (\texttt{home\_return\_fine\_grained}).
 
 
 \subsection{Nagrody poprawiające chwyt oraz odkładanie}
@@ -471,10 +481,8 @@ Powyższe nagrody pozwoliły na wytrenowanie polityki, która wykonywała popraw
 Jest to nagroda pomocnicza (\texttt{xy\_align}), której zadaniem jest poprawa jakości chwytania klocków. Wartość nagrody zależy od odległości punktu TCP od środka kostki w płaszczyźnie XY:
 
 \begin{equation}
-    r_{xy} = 1 -\tanh\left(\frac{d_{xy}}{\sigma}\right)
+    f_{xy} = 1 -\tanh\left(\frac{d_{xy}}{\sigma}\right)
 \end{equation}
-
-
 gdzie:
 \begin{itemize}
     \item $d_{xy}$ -- odległość punktu TCP od środka kostki w płaszczyźnie XY,
@@ -482,7 +490,7 @@ gdzie:
 \end{itemize}
 
 
-Nagroda jest przyznawana po spełneniu dwóch warunków. Gdy TCP znajduje się bliżej niż 10 cenymetrów nad środkiem kostki. Dzięki czemu nagroda nie ingeruje w główną trajektorię ruchu, a jedynie poprawia ustawienie chwytakana jej końcu, oraz kostka leży na stole, dzięki czemu działa tylko przy podnoszeniu. Wartość $\sigma$ została tak dobrana, aby już niewielkie przesunięcie wyraźnie zmniejszało nagrodę, co skłania robota do prezyzyjnego ustawiania chwytaka. 
+Nagroda jest przyznawana po spełneniu dwóch warunków. Pierwszym jest TCP wysokość punktu TCP mniejsza niż 10~cm nad środkiem kostki. Dzięki temu nagroda nie ingeruje w główną trajektorię ruchu, a jedynie poprawia ustawienie chwytakana jej końcu. Drugim warunkiem jest kostka leżąca na stole, przez co nagroda działa tylko przed jej podniesieniem. Wartość $\sigma$ dobrano tak, aby już niewielkie przesunięcie wyraźnie zmniejszało nagrodę, co skłania robota do prezyzyjnego ustawiania chwytaka. Przebieg funkcji przedstawiono na rysunku~\ref{wyk:xy_align}
 
 \begin{figure}[H]
     \centering
@@ -581,7 +589,9 @@ Głównym zadaniem jest ustawinie wieży z klocków, tak więc robot nigdy nie p
 
 \section{Curriculum}
 
-Curriculum polega na stopniowym zwiększaniu trudności zadania podczas trwania treningu. W obydwu politykach odbywa się to przez zmianę wag funkcji kar i nagród. Początkowo trening rusza bez włączonych kar lub z małą wartością początkową. Podczas poprzednich treningach i włączonych pełnych kar od poczatku agentowi opłacało się zostać w miejscu, ponieważ nie nauczył się jeszcze za co zdobywa nagrody. Dlatego też kary są włączane z opóźnieniem, tak aby robot rozumiał na czym polega zadanie i jak otrzymać nagrody. Do modyfkiacji wykorzystano funkcje z Isaac Lab modify\_reward\_weight, które jako argumenty otrzymuje wartośc nowej wagi oraz ilość kroków po, której ma nastąpić zmiana. Kary, które odpowiadają za płynnośc ruchu są włączane wcześniej po około 400 iteracjach. Kary za poprawność oraz do oceny odkładania są włączane w zależności od polityki w zakresie od 1100 do 1500 w pierszej lub od 1500 do 2000 iteracjach w przypadku drugiej. 
+Curriculum polega na stopniowym zwiększaniu trudności zadania podczas trwania treningu. W obydwu politykach odbywa się to przez zmianę wag funkcji kar i nagród. Początkowo trening rusza bez włączonych kar lub z małą wartością początkową. Podczas poprzednich treningach i włączonych pełnych kar od poczatku agentowi opłacało się zostać w miejscu, ponieważ nie nauczył się jeszcze za co zdobywa nagrody. Dlatego też kary są włączane z opóźnieniem, tak aby robot rozumiał na czym polega zadanie i jak otrzymać nagrody. 
+
+Do modyfkiacji wykorzystano funkcje z Isaac Lab \texttt{modify\_reward\_weight}, które jako argumenty otrzymuje wartośc nowej wagi oraz ilość kroków po, której ma nastąpić zmiana. Kary, które odpowiadają za płynnośc ruchu są włączane wcześniej po około 400 iteracjach. W polityce drugiej po 625 interacjach włączana jest kara za zniszczenie wieży startowej. Kary za poprawność oraz do oceny odkładania są włączane w zależności od polityki w zakresie od 1100 do 1500 w pierszej lub od 1500 do 2000 iteracjach w przypadku drugiej. Wszystkie zmiany przedstawiono w tabeli~\ref{tab:curriculum}.
 
 \begin{table}[H]
   \centering
@@ -593,7 +603,7 @@ Curriculum polega na stopniowym zwiększaniu trudności zadania podczas trwania 
     \hline
     \texttt{action\_rate} & $-0{,}0001$ & $-0{,}009$  & 417  & 417  \\
     \texttt{arm\_action\_l2} & $0$  & $-0{,}0045$ & 417  & 417  \\
-    \texttt{tower\_destroyed} & $0$ & $-300$      & --   & 625  \\
+    \texttt{tower\_destroyed\_penalty} & $0$ & $-300$      & --   & 625  \\
     \texttt{descend\_off\_center}  & $0$ & $-10$       & 1100 & 1500 \\
     \texttt{place\_height} & $0$ & $30$ & 1250 & 1700 \\
     \texttt{cube\_1\_moving} & $0$ & $-50$ & 1500 & 2000 \\
@@ -602,6 +612,31 @@ Curriculum polega na stopniowym zwiększaniu trudności zadania podczas trwania 
   \end{tabular}
 \end{table}
 
+\subsection{Terminacje}
+W wypadku, gdy robot strąci kostkę ze stołu natępuje terminacja, czyli przedwczesne zakończenie epizodu. Bez wszystkich kostek robot nie jest w stanie wykonać poprawnie całej sekwencji, dlatego nie ma potrzeby czekać do jego końca. Epizod może zakończyć się po upływie maksymalnego czasu lub wcześniej, gdy spełniony zostawnie jeden z warunków przedstawionych w tabeli~\ref{tab:termiacje}. Maksymalny czas trwania epizodu w obydwu politykach trwa 1000 krokow czyli 60 sekund. 
+
+
+\begin{table}[H]
+    \centering
+    \caption{Warunki zakończenia epizodu}
+    \label{tab:termiacje}
+    \begin{tabular}{lll}
+        \hline
+        \textbf{Terminacja} & \textbf{Warunek} & \textbf{Polityka}\\
+        \hline
+        Koniec czasu & upłynięcie 60 sekund & 1 i 2\\
+        Zrzucenie kostki & środek kostki 5 cm poniżej blatu & 1 i 2 \\
+        Przewrócenie ułożeonej wieży & wieża stała min. 0,6 s, po czym została zniszczona & 1 i 2\\
+        Zniszczenie wieży startowej & czerwona kostka została zrzucona z niebieskiej & 2 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Ułożenie wieży nie powoduje zakończenia epizodu. Ułożona wieza daje nagrodę do końca epizodu oraz po jej ułożeniu nagradzane jest ustawienie się ramienia w pozycji domowej. Udział epizodów trwających do końca czasu, razem z rosnącą sumą nagród, był wykorzystywany jako miara postępu treningu.
+
+Wieżę uznaje się za ułożoną, gdy stoi przez 10 kolejnych kroków. Dzięki temu epizod kończy się tylko po przewróceniu już ułożonej wieży, a nie po niedokładnym odłożeniu kostki. 
+
+W polityce drugiej dodano terminację, która sprawdza przesunięcie czerwonej kostki względem niebieskiej. Gdy jest ona presunięta o więcej niż 2,5 cm, epizod zostaje zakończony. Warunek ten obejmuje nie tylko całkowite zrzucenie kostki, ale również jej mocniejsze trącenie.
 
 \subsection{Algorytm PPO oraz struktura sieci neuronowej}
 Isaac Lab umożliwia korzystanie z czterech bibliotek uczenia ze wzmocnieniem do wyboru, RSL-RL, skrl, RL-Games, Stable-Baselines3. W pracy wykorzystano RSL-RL, ponieważ jest to biblioteka przygotowana do treningu na wielu równoległych środowiskach. Do treningu wykorzystano algorytm PPO, który jest powrzechnie stosowany w uczeniu robotów w symulacji. 
