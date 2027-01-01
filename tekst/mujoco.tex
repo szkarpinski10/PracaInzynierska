@@ -35,15 +35,13 @@ Dzięki tym obserwacjom poprawiono konfigurację w Isaacu. Ustawiono takie same 
 
 
 \subsubsection{Różnice w silniach fizycznych}
-Oglądając wyternowane polityki w Isaacu można było zaobserwować, że robot pomimo krzych chwytów łapię kostkę. Po testach w MuJoCo, robot łapał kostkę jakby to było mydło. W ogóle tego nie potrafił. Kostka w Isaacu wkręcała się i chwytak łapał ją nawet  pod katem 35 stopni, co w mujoco było niewykonalne dla robota. Oglądajac polityke w mujoco mozna bylo zaobserwowac, ze chwytanie wyternowane na silniku Nvidii Physx jest znacznie prostsze przez co robot robi to niedbale. W Isaacu jest to wystraczajace i skutecznosc chwytania bylo na poziomie 100\%. ale w mujococ juz nie. Z tego powodu dodano 3 doatkowoe nagrody pomocnicze. Po ich dodaniu robot znacznie lepiej zaczal chwytac kostke. 
-
-W pierwszej kolejności dodano nagrodę grasp\_yaw\_align oraz obserwację kąt między chytakiem a kostkami. Po tej zmianie robot zaczał ustawiać chywtak równolegle do kostkek co pozwoliło na uzyskanie większej skuteczności chwytaniw w mujoco. Potem dodano jeszcze dwie nagrody tak aby zwiększyc skutecznośc chwytu, xy\_align nagradzającą centrowanie chwtaka nad środkiem kostki oraz grasp\_height za zamyaknie chwytaka na odpowieniej wysokości kostki. 
-
 Po wprowadzeniu tych nagród udalo sie uzyskac skutecznosc podobna do isaaca, chociaz mujooc zawsze gorsze mial wyniki dlatego tez od tej pory wszystkie testy byly przeprowadzane w mujoco. 
 
+W Isaac Sim robot podnosił kostkę nawet przy chwytaku ustawionym nierównolegle do ścianek. Kostka wkręcała się między palce i chwyt udawał się nawet przy kostce obróconej o 35 stopni względem płaszczyzny chwytaka. Chwytanie w silniku PhysX było łatwiesze niż w MuJoCo, przez co polityka nauczyła się robić to niedbale. xy\_align nagradzającą centrowanie chwtaka nad środkiem kostki oraz grasp\_height za zamyaknie chwytaka na odpowieniej wysokości kostki. Po tych zmianach polityka działa bardzo podobnie w Isaac Sim jak i w MuJoCo. Ponieważ wyniki w MuJoCo wychodziły niżej niż w Isaacu to wsyzstkie testy były prowadzone już w MuJoCo, jako trudniejszy test. 
 
+e 
 \subsubsection{Wybór modelu}
-Podczas treningu modele zapisywane były co 50 iteracji, dlatego też z jednego treningu otrzymywano wiele wersji tej samej polityki. Nie zawsze wyższa suma nagród oznacza lepszy model, dlatego modele trafiające na rzeczywistego robota były wybierane na podstawie testów w MuJoCo. Testy były przeprowadzane na 100 różnych ustawieniach sceny początkowej. Poniższe tabele dotyczą jedynie osatniej i najbardziej dopracowanej polityki. 
+Podczas treningu modele zapisywane były co 50 iteracji, dlatego też z jednego treningu otrzymywano wiele wersji tej samej polityki. Nie zawsze wyższa suma nagród oznacza lepszy model, dlatego modele trafiające na rzeczywistego robota były wybierane na podstawie testów w MuJoCo. Testy były przeprowadzane na 100 losowych ustawieniach kostek. Próba była uznawana za udaną, gdyna końcu kostki były ułożone na sobie i ich przesunięcie było mniejsze niż 3 cm. W polityce drugiej warunek ten musiała spełniać cała wieża z trzech kostek. Tabele~\ref{tab:wybor_p1} i ~\ref{tab:wybor_p2}, dotyczą jedynie ostatnich i najbardziej dopracowanych wersji obydwu polityk. 
 
 \begin{table}[H]
     \centering
@@ -53,11 +51,11 @@ Podczas treningu modele zapisywane były co 50 iteracji, dlatego też z jednego 
         \hline
         \textbf{Iteracja} & \textbf{Udane próby na 100} \\
         \hline
-        1750 & 93 \\
-        2400 & 92 \\
-        2700 & 93 \\
-        3000 & 88 \\
-        \textbf{3300} & \textbf{89} \\
+        1750 & 76 \\
+        2400 & 86 \\
+        2700 & 96 \\
+        3000 & 89 \\
+        \textbf{3300} & \textbf{92} \\
         \hline
     \end{tabular}
 \end{table}
@@ -70,10 +68,10 @@ Podczas treningu modele zapisywane były co 50 iteracji, dlatego też z jednego 
         \hline
         \textbf{Iteracja} & \textbf{Udane próby na 100} \\
         \hline
-        2000 & 52 \\
-        \textbf{2700} & \textbf{72} \\
-        3300 & 66 \\
-        4000 & 69 \\
+        2000 & 56 \\
+        \textbf{2700} & \textbf{69} \\
+        3300 & 60 \\
+        4000 & 64 \\
         \hline
     \end{tabular}
 \end{table}
@@ -81,7 +79,97 @@ Podczas treningu modele zapisywane były co 50 iteracji, dlatego też z jednego 
 Pomimo, że pierwsza polityka miała więcej sukcesów w iteracji 2700 to został wybrany model 3300, ponieważ polityka nie nauczyła się jeszcze poprawnie wracać do pozycji domowej. Natomiast w drugiej polityce wybrano model z największą ilością udanych prób. 
 
 \subsubsection{bezpieczenstow}
-Głównym obawa przed uruchomeineim polityk na prawdzimym robocie byla kwerstia nieuszczodzenia robota, zeby nie zachowal sie tak jak podczas pierszego właczenia. Dodatkowo okazalo sie, ze robot nie majac zadnej kary ani inofracj zwrotnej ze kontak ze stolem jest niepozadany okolo 50\% chwytów miał kontak ze stolem. Dlatego tez w ramach bezpieczenstwa dodano filtr CBF. Tutaj tabelka z wynikami.
 
-\subsubsection{Wybór modelu}
-Modele w Isaacu zapisuja sie co 50 (sam tak ustawiłem). Tak więc podczas treningu mozan otrzyac wiele polityk, model?. Kryterium jakie sobie znalazłem jest testowanie kilku model w MuJoCo. Ten, który otrzymywał najlepszy wynik był wybierany jako ten, który trafiał na robota. Może nie jest to kryterium idealnie, ale jest jakies. Tutaj tabelki z wynikami z modelami ostatnimi. 
+
+
+Równie ważnym elementem testowania polityki oprócz wykonania poprawnie zadania, jest jej przewidywalność oraz bezpoeczenstwo , głownie nie uderzenie w stół. Po analize zachowania polityki zaobserwowano, że duża część chwytów jest wraz z uderzeniem lub kontaktem ze stołem. Pierwsze próby polegały na dodaniu kary za kontakt ze stołem, niestety z marnym skutkiem. Kara nie gwarantuje, że czynność niepożądana calkiwice zniknie, szczególnie jeżeli po karze można otrzymać dużą nagrodę. Dlatego zastosowano filtr CBF. Jego działanie polega na wuznaczaniu najniżej położoneko punkut palców oraz dłoni chwytaka i oblicza zapas wysokości nad stołem:
+
+\begin{equation}
+    h = z - h_{min} - T \cdot v
+    \label{eq:cbf_wzor}
+\end{equation}
+gdzie:
+\begin{itemize}
+    \item $z$ -- wysokość najniższego punktu nad stołem [m],
+    \item $h_{\min} = 0{,}02$~m -- minimalna dozwolona wysokość,
+    \item $v$ -- prędkość opadania tego punktu [m/s],
+    \item $T = 0{,}18$~s -- czas uwzględniający hamowanie ramienia.
+\end{itemize}
+
+Kolejnym krokiem jest spełnienie poniższego warunku:
+\begin{equation}
+    J \, \Delta q \geq -\alpha h
+\end{equation}
+gdzie:
+    \begin{itemize}
+    \item $\Delta q$ -- zmiana kątów przegubów zadana przez politykę [rad],
+    \item $J$ -- wiersz jakobianu opisujący, jak zmiana kątów wpływa na
+    wysokość punktu,
+    \item $\alpha = 0{,}5$ -- współczynnik określający, jaką część zapasu można
+    wykorzystać w jednym kroku.
+\end{itemize}
+
+Zabezpieczenie działa na zasadzie zwalniania ruchu. Im bliżej chwytak znajduje się stołu tym wolniej może się poruszać. Jeśli warunek jest spełniony ruch nie jest korygowany. W przciwnym razie koryguje go tylko o tyle, aby warnek został spełniony: 
+
+\begin{equation}
+    \Delta q' = \Delta q + \frac{-\alpha h - J \, \Delta q}{J J^{T}} \, J^{T}
+    \label{eq:cbf_korekta}
+\end{equation}
+
+Wpływ działania filtra przeprowadzono na tych samych 100 ułożeniach kostek. Wyniki przedstawiono w tabeli~\ref{tab:filtr_cbf}. Liczba prób, gdzie chwytak 
+miał kontak ze stołem drastycznie spadła oraz skuteczność polityki nie spadła. 
+\begin{table}[H]
+    \centering
+    \caption{Wpływ filtra CBF na działanie polityk (100 prób)}
+    \label{tab:filtr_cbf}
+    \begin{tabular}{llcc}
+        \hline
+        \textbf{Polityka} & \textbf{Filtr} & \textbf{Udane próby} &
+        \textbf{Próby z kontaktem ze stołem} \\
+        \hline
+        1 (model 3300) & nie & 92 & 44 \\
+        1 (model 3300) & tak & 96 & 10 \\
+        2 (model 2700) & nie & 69 & 54 \\
+        2 (model 2700) & tak & 76 & 6 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+
+\section{Przyczyny nieudanych prób}
+Nieudane próby wybranych modeli przeanalizowano i podzielono według przyczyny,
+co przedstawiono w tabeli~\ref{tab:porazki}.
+
+\begin{table}[H]
+    \centering
+    \caption{Przyczyny nieudanych prób w MuJoCo}
+    \label{tab:porazki}
+    \begin{tabular}{p{9.5cm}c}
+        \hline
+        \textbf{Przyczyna} & \textbf{Liczba prób} \\
+        \hline
+        \multicolumn{2}{c}{\textit{Polityka 1 (8 nieudanych na 100)}} \\
+        \hline
+        Nieudany chwyt lub upuszczenie kostki & 6 \\
+        Kostka odłożona zbyt daleko od środka & 2 \\
+        \hline
+        \multicolumn{2}{c}{\textit{Polityka 2 (31 nieudanych na 100)}} \\
+        \hline
+        Strącenie wieży podczas sięgania po zieloną kostkę & 15 \\
+        Strącenie wieży przenoszoną zieloną kostką & 10 \\
+        Przewrócenie wieży po puszczeniu zielonej kostki & 2 \\
+        Zielona kostka spadła obok wieży & 3 \\
+        Zielona kostka nie została podniesiona & 1 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+W polityce drugiej 27 z 31 nieudanych prób wynikało z naruszenia wieży
+startowej, a nie z problemów z chwytem. To samo zjawisko było główną przyczyną
+porażek w Isaac Sim.
+
+\section{Podsumowanie}
+Testy w MuJoCo pozwoliły na wcześniejsze wykrycie błędów, które nie były widoczne podczas treningów w Isaac Sim. Różnice w sterowaniu ramieniem, niedokładny chwyt oraz kontakty ze stołem. Na ich podstawie poprawiono konfigurację sterowania robotem, dodano pomocnicze funkcje nagrody, a także dodano filtr CBF, odpowiadającego za bezpieczeństwo polityki. Skuteczność polityki w MuJoCo jest niższa niż w środowisku treningowym. Dla polityki pierwszej spadła o 6 punktów procentowych, natomiast dla drugiej aż o 19,4.  
+
+
+robotem w stół lub wykoania jakies bardzo nie porządanej akcji. NIby są zabezpieczenia ale i tak lepiej ich nie sprawdzac czy dzialaja. Byc może na robocie by działało jak w Isaac Sim tego nie wiem nie testowałem tego ciekawe ale tez nie było czasu na sprawdzanie wszystkich wariantów. Po prostu uznałem ze mujoco jest trudniejszym testem niz isaac i ze to on jest głownym wyznacznikiem szczeoglnie ze na innym silniku jest testowane. 
