@@ -1,13 +1,25 @@
 \chapter{System wizyjny}
-Podczas treningu oraz testów polityk pozycja kostek jest ciągle znana. W rzeczywistości nie jest to możliwe lub jest utrudnione ograniczone. Celem wyznaczenia pozcyji kostek w rzeczywstosci wykorzystano april tagi. Z ich wykorzystaniem zwykłą kamerka moze okreslić położenie i orientację w 3D. 
+Podczas treningu oraz testów w symulacji pozycje kostek są ciągle znane. W rzeczywistości pozycje te trzeba wyznaczyć. W tym celu wykorzystano znaczniki AprilTag naklejone na kostki oraz kamerę. Dzięki znanego rozmiaru znaczników oraz skalibrowanej kamery można wyznaczyć położenie i orientację kostek za pomocą zwykłej kamery. 
 
 \subsection{Przygotowanie kostek}
-Podczas treningu oraz testów polityk pozycja kostek jest ciągle znana. W rzeczywistości nie jest to możliwe lub jest utrudnione ograniczone. Celem wyznaczenia pozcyji kostek w rzeczywstosci wykorzystano april tagi. Z ich wykorzystaniem zwykłą kamerka moze okreslić położenie i orientację w 3D. Każdy z naklejonych kodów ma własne ID od 0 do 17 oraz oznaczaja inną ścianke. 0 -5 kostka niebieska, 6-11 kostka czerwona, 12-17 kostka zielona. Maja rozmiar 35 mm. Tagi zostaly wydrukowane oraz naklejone na ksotki taśmą dwustronną. Jest to świadome uproszczenie, tak aby wykrywanie i pozcyja kostek nie byla ograniczeniem dla polityki.
+
+Każda z trzech kostek została wydrukowana na drukarce 3D, o boku 50 mm tak samo jak w symulacjach. Następnie zostały obklejone sześcioma różnymi znacznikami AprilTag z rodziny tag36h11. Każdy znacznik ma inne ID, od 0 do 17, które oznaczają kostkę oraz jej ścianki. Dla kostki niebieskiej jest to 0--5, dla czerwonej 6--11 i dla zielonej 12--17. Każdy znacznik ma rozmiar 35x35 mm. Znaczniki zostaly wydrukowane oraz przyklejone taśmą dwustronną. Jest to świadome uproszczenie, aby wykrywanie i wyznaczanie kostek nie było ograniczeniem dla polityki. Gotowe koskti przedstawiono na rysunku~\ref{rys:kostki}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{imgs/zdjecie_kostek.jpg}
+    \caption{Kostki ze znacznikami AprilTag}
+    \label{rys:kostki}
+\end{figure}
 
 
-\subsection{Kalibracja kamer}
-??????? nie wiem czy to dam 
+\subsection{Kamera na chwytaku robota}
+Na chwytaku robota została zamocowana kamera Intel RealSense D435i z pomiarem głębi. Ponieważ wykorzystano aprilTagi pomiaru głębi nie wykorzystno. Kalibracja kamery polegała na wyznaczeniu pozycji kamery względem chwytaka. Na stole umieszczono znacznik AprilTag o boku 70~mm, a następnie dokonano zdjęć z 30 różnych pozycji chwytaka. Dla każdej z tych pozycji zaposano położenie chwytaka oraz położenie znacznika względem kamery. Ponieważ znacznik jest cały czas w tym samym miejscu, jego pozycja względem bazy robota jest cały czas taka sama. Na tej podstawie można wyznaczyć położenie kamery względem chwytaka. 
 
+\subsection{Kamera na statywie}
+Obok stanowiska z robotem jest kamera na statwywie Logitech C922. Jej główną zaletą jest ciąle patrzenie na pole robocze, jedynie traci wizje jak robot zasłoni ramieniem lub np wieża. Kalibracja również polwgana na wyznaczeniu pozycji kamery względem bazy robota. 
+
+Kalibracja również była dokonywana z wykorzytaniem znacznika AprilTag. Ponieważ wczesniej wyznaczono położenie kamery na chwytaku, kalibracje przeprowadzono z jej wykorzystaniem. 
 
 \subsection{Wybór kamery}
 Do wykorzystania miałem 2 kaermy. Jedna na chwytaku oraz druga na statywie obok stołu. Początkowo uznałem, że kamera w chwytaku będzie lepsza, da lepszy pomiar oraz precyzyjnejszy oraz nie będzie problemu z ciaglym kaliborwaniem kamery bo stół na kółkach i czesto zmienial pozycje. Okazało sie, ze to nei jest dobre rozwiazanie. Podczas chwytania i wykonywania zadania zdarzalo sie ze chwytak tracal kostke, a pozcyja nie byla aktualizowana, tak wiec jeden pomiar pozycji na start nie byl optymalny. Dlatego od tego momentu kazda z polityk ybla sprawdzana an kamerze ze statywu. 
